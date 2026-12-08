@@ -1,0 +1,64 @@
+<template>
+  <!-- Beats 0 to 4.7. One dot falls, throws the words up, lands as their full stop, leaps and slams on beat 4. The next scene floods over this from the slam. Words: REEL.text.intro (no full stop: the dot is the full stop). -->
+  <link rel="stylesheet" href="assets/brand/film.css" />
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--navy); font-family: "Figtree", sans-serif; }
+    #in-field { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #in-world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #in-words { position: absolute; left: 300px; top: 400px; color: var(--white); font-weight: 900; font-size: 268px; letter-spacing: -0.035em; white-space: nowrap; }
+    #in-words [data-line] { display: block; overflow: hidden; height: 1.3em; line-height: 1em; padding: 0.06em 0.04em 0; margin: -0.06em -0.04em 0; }
+    #in-words .ch { display: inline-block; }
+    #in-dot { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; background: var(--dot); }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <canvas id="in-field" width="1920" height="1080"></canvas>
+    <div id="in-world" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="in-words" data-layout-allow-overlap data-layout-allow-occlusion><span data-line></span></div>
+      <div id="in-dot"></div>
+    </div>
+  </div>
+  <script>
+    document.fonts.load(`900 100px "${window.REEL.font}"`, window.REEL.text.intro).then(() => {
+      const F = window.Film, B = F.beat, $ = (s) => document.querySelector(s), DUR = F.scene("intro").dur, text = window.REEL.text.intro, FS = F.fit(text, 1420, 268, -0.035), TOP = 400 + (268 - FS) * 0.45, C0 = F.rgb("--blue"), C1 = F.rgb("--glow"), { mix, clamp, smooth } = F, tl = gsap.timeline({ paused: true });
+      const words = $("#in-words"); words.style.fontSize = FS + "px"; words.style.top = TOP + "px"; words.querySelector("[data-line]").textContent = text;
+      const ch = F.split(words), box = F.boxes(ch), W = box[box.length - 1].r, left = Math.round((1920 - W - 70) / 2); words.style.left = left + "px";
+      const R = 31, base = TOP + 0.798 * FS, stop = { x: left + W + 14 + R, y: base - R, r: R }, floor = { x: 960, y: base - 46, r: 46 }, top = { x: 960, y: -520, r: 46 }, slam = { x: 960, y: 540, r: 46 };
+      const xs = box.map((b) => left + b.c);
+      const path = (t) => {
+        if (t < B(1)) { const u = t / B(1); return { x: 960, y: mix(150, floor.y, u * u), r: 46 }; }
+        if (t < B(2)) return F.hop((t - B(1)) / B(1), floor, stop, 330);
+        if (t < B(2) + 0.24) { const u = (t - B(2)) / 0.24; return { ...stop, y: stop.y - 4 * 46 * u * (1 - u) }; }
+        if (t < B(3)) return stop;
+        if (t < B(4)) return F.hop((t - B(3)) / B(1), stop, slam, 560);
+        return slam;
+      };
+      const draw = F.dot($("#in-dot"), path, [[B(1), 0.6], [B(2), 0.5], [B(2) + 0.24, 0.25], [B(3), -0.45], [B(4), 0.5]]);
+      /* the first landing throws the letters up from the middle outwards, the second one sends a wave back through them */
+      const order = [...xs.keys()].sort((a, b) => Math.abs(xs[a] - 960) - Math.abs(xs[b] - 960)), rank = order.reduce((m, i, k) => ((m[i] = k), m), {});
+      const pop = F.spring(0.52, 11), g2 = $("#in-field").getContext("2d"), waves = [[B(1), 960, floor.y, 1], [B(2), stop.x, stop.y, 0.8], [B(3), stop.x, stop.y, 0.6]];
+      /* the same field of dots as in the last scene. It lies behind the words, so it moves less than they do; it streams past while the dot falls and stops dead on the landing */
+      const field = (t, z, cy) => {
+        g2.clearRect(0, 0, 1920, 1080); const zf = 1 + (z - 1) * 0.5, off = 900 * F.in(t / B(1), 1.7), oy = 540 + (cy - 540) * 0.5 + off, P = 78, x0 = Math.floor((960 - 960 / zf - 24) / P) - 1, x1 = Math.ceil((960 + 960 / zf - 24) / P) + 1, y0 = Math.floor((oy - 540 / zf - 33) / P) - 1, y1 = Math.ceil((oy + 540 / zf - 33) / P) + 1;
+        for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+          let x = 960 + (24 + i * P - 960) * zf, y = 540 + (33 + j * P - oy) * zf, w = 0, px = 0, py = 0;
+          for (const [a, cx, cy2, amp] of waves) { if (t < a) continue; const d = Math.hypot(x - cx, y - cy2), k = Math.exp(-(((d - (t - a) * 1700) / 140) ** 2)) * amp * Math.exp(-(t - a) * 0.8); w += k; if (d > 1) { px += ((x - cx) / d) * k * 26; py += ((y - cy2) / d) * k * 26; } }
+          const edge = 0.35 + 0.65 * smooth((Math.hypot((x - 960) / 1080, (y - 540) / 620) - 0.35) / 0.6), m = clamp(w * 1.1), al = clamp(0.62 * edge + w * 0.8);
+          g2.fillStyle = `rgba(${C0.map((v, n) => Math.round(mix(v, C1[n], m)))},${al.toFixed(3)})`; g2.beginPath(); g2.arc(x + px, y + py, 9 * zf * (1 + w * 0.7), 0, 7); g2.fill();
+        }
+      };
+      F.drive(tl, DUR, (t) => {
+        const p = draw(t), u = F.out(t / (B(1) * 1.25), 3), z = mix(6.4, 1, u) * (1 + 0.05 * smooth((t - B(1)) / 1.4)) + 0.02 * Math.exp(-Math.max(0, t - B(1)) * 12) * (t > B(1) ? 1 : 0), cx = 960, cy = mix(p.y + 26, 540, smooth((t - 0.16) / 0.5));   // the camera rides down with the dot, then lets it go
+        const a = F.shake(t - B(1), 12, 0.3), b = F.shake(t - B(2), 7, 0.25);
+        $("#in-world").style.transform = `translate(${(960 - cx * z + a[0] + b[0]).toFixed(2)}px,${(540 - cy * z + a[1] + b[1]).toFixed(2)}px) scale(${z.toFixed(5)})`;
+        field(t, z, cy);
+        ch.forEach((c, i) => {
+          const s = t - B(1) - rank[i] * 0.02, e = s <= 0 ? 0 : pop(s / 0.75), w = t - B(2) - Math.abs(stop.x - xs[i]) / 5200, jump = w > 0 ? -34 * Math.exp(-w * 9) * Math.sin(w * 24) : 0;
+          const g = t - B(3) - 0.03 - Math.abs(stop.x - xs[i]) / 9000, fall = g > 0 ? g * g * 5600 : 0;
+          c.style.transform = `translateY(${((1 - e) * 300 + jump + fall).toFixed(2)}px) rotate(${((1 - e) * (xs[i] < 960 ? -14 : 14) + fall * 0.03 * (i % 2 ? 1 : -1)).toFixed(3)}deg)`;
+        });
+        words.style.opacity = t > B(1) && t < B(3) + 0.5 ? 1 : 0;
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines["intro"] = F.shutter(tl, DUR, 0);
+    });
+  </script>
+</template>

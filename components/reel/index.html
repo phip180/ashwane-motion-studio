@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Energy reel. Times, words and colours: assets/js/reel.js and assets/brand/film.css. After changing beats or sounds run: python3 plan/sync.py (it writes the data-start, data-duration and sound tags below). -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/js/gsap-3.15.0.min.js"></script>
+    <script src="assets/js/reel.js"></script>
+    <script src="assets/js/film.js"></script>
+    <link rel="stylesheet" href="assets/brand/film.css" />
+    <style>* { margin: 0; padding: 0; box-sizing: border-box; } html, body { width: 1920px; height: 1080px; overflow: hidden; background: #061547; }</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1920" data-height="1080">
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="0" data-duration="1" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="claim" data-composition-id="claim" data-composition-src="compositions/claim.html" data-start="0" data-duration="1" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="words" data-composition-id="words" data-composition-src="compositions/words.html" data-start="0" data-duration="1" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="0" data-duration="1" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- music:start -->
+      <!-- music:end -->
+      <!-- sfx:start -->
+      <!-- sfx:end -->
+    </div>
+    <script>window.__timelines = window.__timelines || {}; window.__timelines["main"] = gsap.timeline({ paused: true });</script>
+  </body>
+</html>

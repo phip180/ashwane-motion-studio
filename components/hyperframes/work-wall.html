@@ -1,0 +1,58 @@
+<!-- Studio component: work-wall (HyperFrames scene). The dark stage: three screens stand on a curved row in 3D with a soft blue glow
+     and faint dashed guides; the camera starts close, pulls back to reveal the row, drifts, then pushes into one card to hand over
+     to the next scene. One line of text. Technique from 3D portfolio reels (curved screen grid, glow, depth) — techniques only.
+     Variables: img1, img2, img3 (screens, top-cropped), line (white, Inter 800), focus (1–3: the card the camera pushes into),
+     ground (stage colour). Default length 2.017 s (4 beats at 119 BPM). CSS 3D (CPU-friendly). Render-safe. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0e14; overflow: hidden; font-family: var(--font-display); }
+    #ww-haze { position: absolute; inset: 0; background: radial-gradient(70vw 55vh at 50% 58%, rgba(22, 135, 217, 0.22), transparent 70%); }
+    .ww-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 0.14vmin dashed rgba(201, 214, 230, 0.16); }
+    #ww-g1 { top: 30vh; }
+    #ww-g2 { top: 88vh; }
+    #ww-view { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 56%; }
+    #ww-cam { position: absolute; left: 50%; top: 58%; width: 0; height: 0; transform-style: preserve-3d; }
+    .ww-card { position: absolute; width: 44vw; aspect-ratio: 16 / 10; margin: -13.75vw 0 0 -22vw; border-radius: 1.2vmin; overflow: hidden; background: #121826;
+               box-shadow: 0 0 0 0.12vmin rgba(255, 255, 255, 0.14), 0 0 7vmin rgba(22, 135, 217, 0.38), 0 5vmin 12vmin rgba(0, 0, 0, 0.65); }
+    .ww-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; display: block; }
+    #ww-text { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 13vh; color: #ffffff; }
+    #ww-line { font: 800 var(--t-h1)/1 var(--font-display); letter-spacing: var(--tracking-tight); }
+  </style>
+  <div id="root" data-composition-id="wall" data-width="1920" data-height="1080" data-motion-blur="on"
+       data-composition-variables='[{"id":"img1","type":"string","label":"Screen 1 (left)","default":"assets/shots/screen.svg"},{"id":"img2","type":"string","label":"Screen 2 (centre)","default":"assets/shots/screen.svg"},{"id":"img3","type":"string","label":"Screen 3 (right)","default":"assets/shots/screen.svg"},{"id":"line","type":"string","label":"Line","default":"Selected work."},{"id":"focus","type":"number","label":"Push into card (1–3)","default":2,"min":1,"max":3},{"id":"ground","type":"color","label":"Stage","default":"#0b0e14"}]'>
+    <div id="ww-haze"></div>
+    <div class="ww-guide" id="ww-g1"></div>
+    <div class="ww-guide" id="ww-g2"></div>
+    <div id="ww-view" class="clip" data-start="0" data-duration="2.017" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="ww-cam">
+        <div class="ww-card" id="ww-c1"><img src="assets/shots/screen.svg" data-var-src="img1" alt="" /></div>
+        <div class="ww-card" id="ww-c2"><img src="assets/shots/screen.svg" data-var-src="img2" alt="" /></div>
+        <div class="ww-card" id="ww-c3"><img src="assets/shots/screen.svg" data-var-src="img3" alt="" /></div>
+      </div>
+    </div>
+    <div id="ww-text" class="clip" data-start="0" data-duration="2.017">
+      <div id="ww-line" data-var-text="line">Selected work.</div>
+    </div>
+  </div>
+  <script>
+    const wwv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    if (wwv.ground) document.getElementById("root").style.background = String(wwv.ground);
+    const vw = innerWidth / 100;
+    // curved row: outer cards turned toward the viewer and set back in depth
+    const pose = [[-46, 30, -300], [0, 0, 0], [46, -30, -300]];
+    const f = Math.max(1, Math.min(3, Math.round(+wwv.focus || 2)));
+    const [fx, , fz] = pose[f - 1];
+    const tl = gsap.timeline({ paused: true });
+    pose.forEach(([x, ry, z], i) => {
+      tl.fromTo("#ww-c" + (i + 1), { x: x * vw, rotationY: ry, z: z - 700, opacity: 0 },
+                { x: x * vw, rotationY: ry, z: z, opacity: 1, duration: 0.7, ease: "expo.out" }, 0.02 + Math.abs(i - 1) * 0.09);
+    });
+    // camera: starts pushed in, pulls back to the row, drifts, then pushes into the focus card
+    tl.fromTo("#ww-cam", { z: 380, rotationY: -6, rotationX: 4 }, { z: 0, rotationY: 3, rotationX: 2, duration: 1.35, ease: "power3.out" }, 0)
+      .to("#ww-cam", { x: -fx * vw, z: 1100 - fz, rotationY: 0, rotationX: 0, duration: 0.55, ease: "power3.in" }, 1.45)
+      .fromTo("#ww-line", { opacity: 0, y: "2vmin", filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.22)
+      .to("#ww-line", { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 1.5)
+      .fromTo(["#ww-g1", "#ww-g2"], { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.1);
+    window.__timelines["wall"] = tl;
+  </script>
+</template>

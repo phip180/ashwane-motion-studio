@@ -1,0 +1,137 @@
+<!-- Studio component: site-scroll v2 (HyperFrames scene, rewritten 2026-12-01 to the References principles).
+     Showcase ONE website like a product: a big browser frame (57–60vw) on the dark stage with a soft blue glow, landing with a 3D tilt
+     that eases toward flat while the full-page screenshot scrolls slowly (or, with travel 0, pushes in). Beside it exactly three text
+     elements on the 8vw margin: kicker, name (Inter 800), one serif line. Whip entrance/exit with render-time motion blur.
+     Techniques from 3D portfolio reels (big glowing screens, depth) and editorial launch films (kicker + serif calm) — techniques only.
+     Variables: kicker, name, line, img (full-page screenshot at native width), travel (% of image height to scroll, 0–80),
+     push (end zoom when travel = 0), side ("right" | "left" | "center" = where the frame sits), theme ("stage" | "light").
+     Optional SECOND SHOT inside the same frame (v2.1, 2026-12-01): img2 slides up into the viewport at `jump` s (a fast in-frame
+     scroll-jump that skips a section). With cmp set, shot 2 becomes a before/after demo: cmp (same size as img2) is wiped over img2
+     inside cmpBox ("left,top,width,height" in % of the image) while an orange handle sweeps through `sweep` (split positions in %,
+     `pace` s per 100 %); zoom2 > 1 focus-zooms the pane into the box (box bottom lands at 97 % of the viewport).
+     Length = the clips' data-duration (default 4.034 s, 8 beats at 119 BPM; edit both clip attributes to retime).
+     Mount it again with tools/dup-scene.sh. Render-safe. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0e14; overflow: hidden; font-family: var(--font-display); }
+    #sc-haze { position: absolute; inset: 0; background: radial-gradient(60vw 60vh at 66% 52%, rgba(22, 135, 217, 0.20), transparent 70%); }
+    #sc-text { position: absolute; left: var(--safe-l); width: 24vw; top: 50%; translate: 0 -50%; }
+    #sc-kick { font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+    #sc-name { font: 800 var(--t-h1)/0.95 var(--font-display); letter-spacing: var(--tracking-tight); margin: 2.6vmin 0 2.8vmin; }
+    #sc-line { font: italic 400 calc(var(--t-h2) * 0.9)/1.15 var(--font-serif); }
+    #sc-view3d { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 60% 50%; }
+    #sc-frame { position: absolute; left: 35vw; width: 57vw; top: 50%; margin-top: -17.6vw; border-radius: 1.2vmin; overflow: hidden; background: #ffffff;
+                box-shadow: 0 0 0 0.12vmin rgba(255, 255, 255, 0.14), 0 0 9vmin rgba(22, 135, 217, 0.36), 0 6vmin 14vmin rgba(0, 0, 0, 0.7); }
+    #sc-bar { height: 3vmin; display: flex; align-items: center; gap: 0.9vmin; padding: 0 1.6vmin; background: #1a2130; }
+    .sc-b { width: 1.1vmin; height: 1.1vmin; border-radius: 50%; background: rgba(201, 214, 230, 0.35); }
+    #sc-vp { position: relative; aspect-ratio: 16 / 9.4; overflow: hidden; background: #ffffff; }
+    .sc-pane { position: absolute; inset: 0; overflow: hidden; }
+    #sc-img, #sc-img2 { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; transform-origin: 50% 0%; }
+    #sc-cmpw { position: absolute; overflow: hidden; }
+    #sc-cmp { position: absolute; height: auto; display: block; }
+    #sc-hdl { position: absolute; width: 0.32vmin; translate: -50% 0; background: rgba(255, 69, 0, 0.85); box-shadow: 0 0 2.2vmin 0.5vmin rgba(255, 69, 0, 0.45); }
+    #sc-knob { position: absolute; left: 50%; top: 50%; width: 3.4vmin; height: 3.4vmin; translate: -50% -50%; border-radius: 50%; background: #ff4500;
+               box-shadow: 0 0 2.6vmin #ff4500; color: #ffffff; font: 700 1.9vmin/3.4vmin var(--font-body); text-align: center; }
+  </style>
+  <div id="root" data-composition-id="site" data-width="1920" data-height="1080" data-motion-blur="on"
+       data-composition-variables='[{"id":"kicker","type":"string","label":"Kicker","default":"01 · Category"},{"id":"name","type":"string","label":"Site name","default":"Site Name"},{"id":"line","type":"string","label":"Serif line","default":"one line about it."},{"id":"img","type":"string","label":"Full-page screenshot","default":"assets/shots/screen.svg"},{"id":"travel","type":"number","label":"Scroll travel (% of image height)","default":40,"min":0,"max":80},{"id":"push","type":"number","label":"Push-in zoom when travel is 0","default":1.08},{"id":"side","type":"enum","label":"Frame side","default":"right","options":[{"value":"right","label":"Right"},{"value":"left","label":"Left"},{"value":"center","label":"Centre"}]},{"id":"theme","type":"enum","label":"Theme","default":"stage","options":[{"value":"stage","label":"Stage (dark)"},{"value":"light","label":"Paper"}]},{"id":"img2","type":"string","label":"Second shot (optional)","default":""},{"id":"jump","type":"number","label":"Second shot starts at (s)","default":2.017},{"id":"cmp","type":"string","label":"Before/after overlay for shot 2 (optional)","default":""},{"id":"cmpBox","type":"string","label":"Compare box left,top,width,height (%)","default":"15,25,70,71"},{"id":"sweep","type":"string","label":"Handle sweep positions (%)","default":"50,86,18,58"},{"id":"pace","type":"number","label":"Sweep seconds per 100 %","default":0.8},{"id":"zoom2","type":"number","label":"Focus zoom into the compare box (1 = none)","default":1}]'>
+    <div id="sc-haze"></div>
+    <div id="sc-view3d" class="clip" data-start="0" data-duration="4.034" data-layout-allow-overflow>
+      <div id="sc-frame"><div id="sc-bar"><i class="sc-b"></i><i class="sc-b"></i><i class="sc-b"></i></div>
+        <div id="sc-vp">
+          <div class="sc-pane" id="sc-p1"><img id="sc-img" src="assets/shots/screen.svg" data-var-src="img" alt="" /></div>
+          <div class="sc-pane" id="sc-p2"><img id="sc-img2" src="assets/shots/screen.svg" alt="" /><div id="sc-cmpw"><img id="sc-cmp" src="assets/shots/screen.svg" alt="" /></div><div id="sc-hdl"><i id="sc-knob">↔</i></div></div>
+        </div></div>
+    </div>
+    <div id="sc-text" class="clip" data-start="0" data-duration="4.034">
+      <div id="sc-kick" data-var-text="kicker">01 · Category</div>
+      <div id="sc-name" data-var-text="name">Site Name</div>
+      <div id="sc-line" data-var-text="line">one line about it.</div>
+    </div>
+  </div>
+  <script>
+    const scv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const scEl = (id) => document.getElementById(id);
+    const scCss = getComputedStyle(document.documentElement), scTok = (n, d) => scCss.getPropertyValue(n).trim() || d;
+    const scLight = scv.theme === "light";
+    scEl("root").style.background = scLight ? scTok("--brand-cream", "#f6f4ef") : scTok("--stage", "#0b0e14");
+    scEl("sc-name").style.color = scLight ? scTok("--brand-ink", "#0a1424") : "#ffffff";
+    scEl("sc-line").style.color = scLight ? scTok("--brand-graphite", "#384b5b") : "#c9d6e6";
+    scEl("sc-kick").style.color = scLight ? scTok("--brand-blue-deep", "#0f6aa8") : "#6cb8f0";
+    if (scLight) { scEl("sc-haze").style.display = "none"; scEl("sc-frame").style.boxShadow = "0 0 0 0.12vmin rgba(10,20,36,0.08), 0 4vmin 10vmin rgba(10,20,36,0.22)"; }
+    const side = scv.side === "left" ? "left" : scv.side === "center" ? "center" : "right";
+    if (side === "left") {
+      scEl("sc-frame").style.left = "8vw";
+      scEl("sc-text").style.left = "auto"; scEl("sc-text").style.right = "var(--safe-r)"; scEl("sc-text").style.textAlign = "left";
+      scEl("sc-view3d").style.perspectiveOrigin = "40% 50%";
+      scEl("sc-haze").style.background = "radial-gradient(60vw 60vh at 34% 52%, rgba(22,135,217,0.20), transparent 70%)";
+    } else if (side === "center") {
+      // frame centred high, text centred underneath (kicker hidden: name + line only)
+      scEl("sc-frame").style.left = "20vw"; scEl("sc-frame").style.width = "60vw"; scEl("sc-frame").style.top = "8vh"; scEl("sc-frame").style.marginTop = "0";
+      scEl("sc-text").style.left = "var(--safe-l)"; scEl("sc-text").style.right = "var(--safe-r)"; scEl("sc-text").style.width = "auto";
+      scEl("sc-text").style.top = "auto"; scEl("sc-text").style.bottom = "7vh"; scEl("sc-text").style.translate = "0 0"; scEl("sc-text").style.textAlign = "center";
+      scEl("sc-kick").style.display = "none";
+      scEl("sc-name").style.fontSize = "var(--t-h2)"; scEl("sc-name").style.margin = "0 0 1.4vmin";
+      scEl("sc-view3d").style.perspectiveOrigin = "50% 40%";
+      scEl("sc-haze").style.background = "radial-gradient(60vw 55vh at 50% 42%, rgba(22,135,217,0.22), transparent 70%)";
+    }
+    const travel = scv.travel !== undefined && scv.travel !== "" ? Math.max(0, Math.min(80, +scv.travel)) : 40;
+    const push = scv.push ? +scv.push : 1.08;
+    // tilt toward the text: right-side frame turns left (negative Y), left-side frame turns right, centre tips back
+    const tilt = side === "right" ? { ry0: -38, ry1: -9, ry2: -4, rx: 0 } : side === "left" ? { ry0: 38, ry1: 9, ry2: 4, rx: 0 } : { ry0: 0, ry1: 0, ry2: 0, rx: 14 };
+    const D = +scEl("sc-view3d").getAttribute("data-duration") || 4.034, tl = gsap.timeline({ paused: true });
+    const has2 = !!(scv.img2 && String(scv.img2)), hasCmp = has2 && !!(scv.cmp && String(scv.cmp));
+    const J = has2 ? Math.max(0.8, Math.min(D - 1.2, scv.jump ? +scv.jump : 2.017)) : D;
+    if (has2) scEl("sc-img2").src = String(scv.img2); else scEl("sc-p2").style.display = "none";
+    if (hasCmp) scEl("sc-cmp").src = String(scv.cmp); else { scEl("sc-cmpw").style.display = "none"; scEl("sc-hdl").style.display = "none"; }
+    const [bL, bT, bW, bH] = String(scv.cmpBox || "15,25,70,71").split(",").map(Number);
+    const sweep = String(scv.sweep || "50,86,18,58").split(",").map(Number).filter((n) => !isNaN(n));
+    const vpW = scEl("sc-vp").offsetWidth;  // layout width, unaffected by the 3D transforms
+    // Before/after reveal with transforms only (seek-safe): a mask the size of the compare box slides left by (1 − p)·W while the
+    // overlay image inside it slides right by the same amount, so the overlay stays registered and shows from the box's left edge to p.
+    const W = vpW * bW / 100, maskX = (p) => -(1 - p / 100) * W, imgX = (p) => (1 - p / 100) * W;
+    if (hasCmp) {
+      Object.assign(scEl("sc-hdl").style, { left: bL + "%", top: bT + "%", height: bH + "%" });
+      Object.assign(scEl("sc-cmpw").style, { left: bL + "%", top: bT + "%", width: bW + "%", height: bH + "%" });
+      Object.assign(scEl("sc-cmp").style, { width: (10000 / bW).toFixed(4) + "%", left: (-100 * bL / bW).toFixed(4) + "%", top: (-100 * bT / bH).toFixed(4) + "%" });
+    }
+    // whip in from the right, settle, slow ease toward flat through the hold, whip out left on the cut
+    tl.fromTo("#sc-frame", { x: "46vw", rotationY: tilt.ry0, rotationX: tilt.rx, z: -300, scale: side === "center" ? 0.9 : 1 },
+              { x: 0, rotationY: tilt.ry1, rotationX: tilt.rx * 0.4, z: 0, scale: side === "center" ? 0.94 : 1, duration: 0.62, ease: "expo.out" }, 0)
+      .to("#sc-frame", { rotationY: tilt.ry2, rotationX: 0, scale: side === "center" ? 1 : 1.02, duration: D - 0.62 - 0.3, ease: "power1.inOut" }, 0.62)
+      .to("#sc-frame", { x: "-70vw", rotationY: -tilt.ry0 * 0.5 || 0, duration: 0.3, ease: "power3.in" }, D - 0.3);
+    if (travel > 0) tl.fromTo("#sc-img", { yPercent: 0 }, { yPercent: -travel, duration: J - 0.9, ease: "power1.inOut" }, 0.5);
+    else tl.fromTo("#sc-img", { scale: 1 }, { scale: push, duration: J - 0.5, ease: "power1.inOut" }, 0.4);
+    if (has2) {
+      // in-frame scroll-jump: shot 1 leaves upward, shot 2 arrives from below (motion blur smears it)
+      tl.fromTo("#sc-p1", { yPercent: 0 }, { yPercent: -100, duration: 0.36, ease: "power3.inOut" }, J)
+        .fromTo("#sc-p2", { yPercent: 100 }, { yPercent: 0, duration: 0.36, ease: "power3.inOut" }, J);
+      const z = Math.max(1, +scv.zoom2 || 1);
+      if (hasCmp && z > 1.001) {
+        // focus zoom: from the full section into the compare box, then a slow drift
+        const oy = Math.max(0, Math.min(100, (z * (bT + bH) - 97) / (z - 1))), ox = bL + bW / 2;
+        tl.fromTo("#sc-p2", { scale: 1 }, { scale: z, transformOrigin: `${ox}% ${oy}%`, duration: 1.0, ease: "power2.inOut", immediateRender: false }, J + 0.3)
+          .to("#sc-p2", { scale: z * 1.025, transformOrigin: `${ox}% ${oy}%`, duration: Math.max(0.5, D - J - 1.6), ease: "none" }, J + 1.3);
+      }
+      if (hasCmp && sweep.length) {
+        let t = J + 0.45, prev = sweep[0];
+        const pace = scv.pace ? +scv.pace : 0.8;
+        tl.fromTo("#sc-cmpw", { x: maskX(prev) }, { x: maskX(prev), duration: 0.01 }, J)
+          .fromTo("#sc-cmp", { x: imgX(prev) }, { x: imgX(prev), duration: 0.01 }, J)
+          .fromTo("#sc-hdl", { x: W * prev / 100 }, { x: W * prev / 100, duration: 0.01 }, J);
+        sweep.slice(1).forEach((p, i) => {
+          const d = 0.5 + Math.abs(p - prev) / 100 * pace;
+          tl.to("#sc-cmpw", { x: maskX(p), duration: d, ease: "power2.inOut" }, t)
+            .to("#sc-cmp", { x: imgX(p), duration: d, ease: "power2.inOut" }, t)
+            .to("#sc-hdl", { x: W * p / 100, duration: d, ease: "power2.inOut" }, t);
+          t += d + 0.12; prev = p;
+        });
+      }
+    }
+    tl.fromTo("#sc-kick", { opacity: 0, y: "1.6vmin", filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.2)
+      .fromTo("#sc-name", { opacity: 0, y: "3vmin", filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0.3)
+      .fromTo("#sc-line", { opacity: 0, y: "2.4vmin", filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0.5)
+      .to("#sc-text", { opacity: 0, filter: "blur(10px)", duration: 0.26, ease: "power2.in" }, D - 0.3);
+    window.__timelines["site"] = tl;
+  </script>
+</template>

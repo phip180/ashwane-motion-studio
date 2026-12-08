@@ -1,0 +1,74 @@
+/* Brand tokens — starter palette; replace the values with your brand's (see brand/BRAND.md).
+   Copied into each production as assets/brand/tokens.css by tools/new-production.sh.
+   Inter and JetBrains Mono are bundled with HyperFrames (no download, OFL licence). */
+/* Editorial italic serif (Noto Serif Display, SIL OFL 1.1 — brand/fonts/NOTO-LICENSE.txt). Use for the "twist" half of a line only. */
+@font-face { font-family: "Noto Serif Display"; font-style: italic; font-weight: 400; src: url("fonts/NotoSerifDisplay-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Noto Serif Display"; font-style: italic; font-weight: 500; src: url("fonts/NotoSerifDisplay-MediumItalic.ttf") format("truetype"); }
+:root {
+  /* Palette (recorded) */
+  --brand-navy: #0b2a5b;
+  --brand-blue: #1687d9;
+  --brand-graphite: #384b5b;
+  /* Derived neutrals (studio, not part of the recorded brand) */
+  --brand-ink: #0a1424;
+  --brand-paper: #f4f7fb;
+  --brand-white: #ffffff;
+  --brand-mist: #c9d6e6;
+  --brand-cream: #f6f4ef;   /* warm paper ground for bright/light productions */
+  --brand-blue-deep: #0f6aa8; /* brand blue darkened for SMALL text on light grounds (≥ 4.5:1 on cream) */
+  /* Stage (v5, 2026-12-01): near-black showcase ground with a blue haze — the dark half of the paper + stage look */
+  --stage: #0b0e14;
+  --stage-2: #121826;
+  --glow: rgba(22, 135, 217, 0.35);
+
+  /* Roles — change these per production, not the palette */
+  --ground: var(--brand-ink);
+  --ground-2: var(--brand-navy);
+  --ink: var(--brand-white);
+  --ink-soft: var(--brand-mist);
+  --accent: var(--brand-blue);
+  --accent-ink: #6cb8f0;      /* tint of the brand blue for SMALL accent text on dark grounds (contrast ≥ 4.5:1); full blue for big keywords, rules, pills */
+
+  /* Type */
+  --font-display: "Inter", sans-serif;   /* 700/900 for headlines */
+  --font-body: "Inter", sans-serif;      /* 400 */
+  --font-mono: "JetBrains Mono", monospace;
+  --font-serif: "Noto Serif Display", Georgia, serif;   /* italic only */
+  /* Type scale relative to the short side of the frame: works for 16:9, 9:16 and 1:1 */
+  --t-xl: 22vmin;     /* giant single word (headline-xl auto-fits it to the frame width) */
+  --t-hero: 11vmin;
+  --t-h1: 8vmin;
+  --t-h2: 5.2vmin;
+  --t-body: 3.2vmin;
+  --t-label: 2.8vmin;   /* ≥ 28 px at 1080 short side: HyperFrames phone-readability floor */
+  --tracking-tight: -0.035em;
+  --tracking-label: 0.14em;
+
+  /* Layout */
+  --safe: 5vmin;          /* 90% action-safe ≈ 5% inset */
+  --safe-l: var(--safe);  /* per-edge insets; portrait overrides them for social UI */
+  --safe-r: var(--safe);
+  --safe-b: var(--safe);
+  --content-w: 86vw;
+  --radius: 2.2vmin;
+}
+
+/* Landscape (≥ 4:3): one generous editorial margin, 8 % of the width, both sides (References principle 4, 2026-12-01).
+   Square keeps the 5vmin action-safe inset; portrait has its own social zone below. */
+@media (min-aspect-ratio: 4/3) {
+  :root { --safe-l: 8vw; --safe-r: 8vw; }
+}
+
+/* Vertical (9:16) social safe zone shared by TikTok, Reels and Shorts (HyperFrames types/vertical.md):
+   x 120–888 px (780 px below y 840), y 288–1248 px on 1080×1920. Text stays inside; texture may bleed. */
+@media (max-aspect-ratio: 4/5) {
+  :root {
+    --safe-l: 11.5vw;
+    --safe-r: 28.5vw;
+    --safe-b: 35.5vh;
+    --content-w: 74vw;
+    --t-hero: 9.5vw;
+    --title-y: 48%;
+    --t-h2: 6vw;
+  }
+}

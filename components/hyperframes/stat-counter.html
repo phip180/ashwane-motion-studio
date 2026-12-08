@@ -1,0 +1,54 @@
+<!-- Studio component: stat-counter (HyperFrames scene). Up to 3 numbers that count up side by side with labels, plus an optional
+     italic-serif caption — "data as motion" instead of a static claim. ONLY use numbers that are true and evidenced (qa-privacy.md).
+     Variables: stats = "value|label;value|label;…" (≤ 3, integers), suffixes optional via "value|label|suffix" (e.g. "+", "%"),
+     caption (italic serif line), theme ("accent" brand-blue | "light" | "dark"). Default length 2.2 s.
+     Render-safe: digits are CSS counters driven by registered integer custom properties. -->
+<template>
+  <style>
+    @property --sc-n1 { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --sc-n2 { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --sc-n3 { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    #root { position: absolute; inset: 0; background: var(--brand-blue); overflow: hidden; font-family: var(--font-display); color: #fff; }
+    #sc-wrap { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 50%; translate: 0 -54%; }
+    #sc-row { display: flex; gap: 6vmin; align-items: flex-end; }
+    .sc-stat { flex: 1 1 0; min-width: 0; border-top: 0.35vmin solid currentColor; padding-top: 2.4vmin; }
+    .sc-num { font: 900 calc(var(--t-hero) * 1.9)/0.9 var(--font-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+    #sc-s1 .sc-num { counter-reset: n var(--sc-n1); } #sc-s2 .sc-num { counter-reset: n var(--sc-n2); } #sc-s3 .sc-num { counter-reset: n var(--sc-n3); }
+    .sc-num::before { content: counter(n); }
+    .sc-suf { font-size: 0.55em; vertical-align: top; margin-left: 0.04em; }
+    .sc-lab { font: 700 var(--t-label)/1.1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-top: 1.8vmin; opacity: 0.9; }
+    #sc-cap { font: italic 400 var(--t-h2)/1.1 var(--font-serif); margin-top: 6vmin; }
+  </style>
+  <div id="root" data-composition-id="stats" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"stats","type":"string","label":"Stats value|label|suffix;…","default":"6|industries;14|technologies;1|developer"},{"id":"caption","type":"string","label":"Caption (italic serif)","default":"One builder. Many industries."},{"id":"theme","type":"enum","label":"Theme","default":"accent","options":[{"value":"accent","label":"Brand blue"},{"value":"light","label":"Light paper"},{"value":"dark","label":"Dark"}]}]'>
+    <div id="sc-wrap" class="clip" data-start="0" data-duration="2.2">
+      <div id="sc-row">
+        <div class="sc-stat" id="sc-s1"><div class="sc-num"><span class="sc-suf" id="sc-x1"></span></div><div class="sc-lab" id="sc-l1">industries</div></div>
+        <div class="sc-stat" id="sc-s2"><div class="sc-num"><span class="sc-suf" id="sc-x2"></span></div><div class="sc-lab" id="sc-l2">technologies</div></div>
+        <div class="sc-stat" id="sc-s3"><div class="sc-num"><span class="sc-suf" id="sc-x3"></span></div><div class="sc-lab" id="sc-l3">developer</div></div>
+      </div>
+      <div id="sc-cap">One builder. Many industries.</div>
+    </div>
+  </div>
+  <script>
+    const sv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const css = getComputedStyle(document.documentElement), tok = (n, d) => css.getPropertyValue(n).trim() || d;
+    const th = { accent: [tok("--brand-blue", "#1687d9"), "#ffffff"], light: [tok("--brand-cream", "#f6f4ef"), tok("--brand-ink", "#0a1424")], dark: [tok("--brand-ink", "#0a1424"), "#ffffff"] }[sv.theme] || [tok("--brand-blue", "#1687d9"), "#ffffff"];
+    const root = document.getElementById("root"); root.style.background = th[0]; root.style.color = th[1];
+    const stats = String(sv.stats || "6|industries;14|technologies;1|developer").split(";").map((s) => s.split("|")).slice(0, 3);
+    const cap = sv.caption !== undefined ? String(sv.caption) : "One builder. Many industries.";
+    const capEl = document.getElementById("sc-cap"); capEl.textContent = cap; if (!cap) capEl.style.display = "none";
+    const tl = gsap.timeline({ paused: true });
+    for (let i = 1; i <= 3; i++) {
+      const s = stats[i - 1], box = document.getElementById("sc-s" + i);
+      if (!s) { box.style.display = "none"; continue; }
+      document.getElementById("sc-l" + i).textContent = s[1] || "";
+      document.getElementById("sc-x" + i).textContent = s[2] || "";
+      const t = 0.1 + (i - 1) * 0.14;
+      tl.fromTo(box, { opacity: 0, y: "5vmin" }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, t)
+        .fromTo(box, { ["--sc-n" + i]: 0 }, { ["--sc-n" + i]: parseInt(s[0], 10) || 0, duration: 0.9, ease: "expo.out" }, t);
+    }
+    tl.fromTo("#sc-cap", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.75);
+    window.__timelines["stats"] = tl;
+  </script>
+</template>

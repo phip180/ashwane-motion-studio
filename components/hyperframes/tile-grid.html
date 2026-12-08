@@ -1,0 +1,70 @@
+<!-- DRAFT, NOT USED (2026-12-01): breaks References principles 1, 3, 6 (crowded intro + small 22vh thumbnails). Rewrite to components/hyperframes/README.md before use. -->
+<!-- Studio component: tile-grid (HyperFrames scene). Section intro on the left (kicker, short rule, italic-serif title, small sub)
+     and a 2×2 grid of numbered tiles on the right that land one per beat. Each tile: screenshot thumbnail, number, label, sub, ↗,
+     on a soft tint. Inspired by the "browse by category" beat of a property-site launch film — techniques only.
+     Variables: kicker, title, sub, tiles = "01|Label|sub|img;02|…" (1–4 tiles; unused tiles hidden), step (seconds between tiles),
+     theme ("light" | "dark"). Default length 3.025 s (6 beats at 119 BPM); change it with tools/retime-scene.sh.
+     Render-safe: static markup; the script only sets textContent, src and literal colours. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); overflow: hidden; font-family: var(--font-display); }
+    #tg-intro { position: absolute; left: var(--safe-l); width: 28vw; top: 50%; translate: 0 -50%; }
+    #tg-kick { font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+    #tg-rule { width: 7vmin; height: 0.45vmin; margin: 2.2vmin 0 2.6vmin; background: var(--brand-blue); transform-origin: left center; }
+    #tg-title { font: italic 400 var(--t-h1)/1.08 var(--font-serif); }
+    #tg-sub { margin-top: 2.6vmin; font: 500 var(--t-label)/1.3 var(--font-body); }
+    #tg-grid { position: absolute; left: 37vw; right: 4vw; top: 50%; translate: 0 -50%; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vmin; }
+    .tg-tile { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1.6vmin 4vmin rgba(10,20,36,0.12), 0 0 0 0.2vmin rgba(10,20,36,0.06); }
+    .tg-thumb { height: 22vh; overflow: hidden; background: #fff; }
+    .tg-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .tg-meta { position: relative; padding: 1.8vmin 2.4vmin 2.2vmin; color: var(--brand-ink); }
+    .tg-num { font: 700 1.9vmin/1 var(--font-mono); color: #0f6aa8; }
+    .tg-label { font: 900 3.6vmin/1.05 var(--font-display); letter-spacing: var(--tracking-tight); margin-top: 1vmin; }
+    .tg-sub { font: italic 400 2.9vmin/1.2 var(--font-serif); color: #384b5b; margin-top: 0.4vmin; }
+    .tg-arrow { position: absolute; right: 2.4vmin; bottom: 2.2vmin; font: 700 3vmin/1 var(--font-display); color: var(--brand-blue); }
+  </style>
+  <div id="root" data-composition-id="tile-grid" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"kicker","type":"string","label":"Kicker","default":"Selected websites"},{"id":"title","type":"string","label":"Title (italic serif)","default":"Built for real businesses."},{"id":"sub","type":"string","label":"Sub line","default":"Design, build and launch."},{"id":"tiles","type":"string","label":"Tiles num|label|sub|img;…","default":"01|Restaurant|Sample Site|assets/shots/screen.svg"},{"id":"step","type":"number","label":"Seconds between tiles","default":0.504},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light paper"},{"value":"dark","label":"Dark"}]}]'>
+    <div id="tg-wrap" class="clip" data-start="0" data-duration="3.025">
+      <div id="tg-intro"><div id="tg-kick">Selected websites</div><div id="tg-rule"></div><div id="tg-title">Built for real businesses.</div><div id="tg-sub">Design, build and launch.</div></div>
+      <div id="tg-grid">
+        <div class="tg-tile" id="tg-t1"><div class="tg-thumb"><img id="tg-i1" src="assets/shots/screen.svg" alt="" /></div><div class="tg-meta"><div class="tg-num" id="tg-n1">01</div><div class="tg-label" id="tg-l1">Restaurant</div><div class="tg-sub" id="tg-s1">Sample Site</div><div class="tg-arrow">↗</div></div></div>
+        <div class="tg-tile" id="tg-t2"><div class="tg-thumb"><img id="tg-i2" src="assets/shots/screen.svg" alt="" /></div><div class="tg-meta"><div class="tg-num" id="tg-n2">02</div><div class="tg-label" id="tg-l2"></div><div class="tg-sub" id="tg-s2"></div><div class="tg-arrow">↗</div></div></div>
+        <div class="tg-tile" id="tg-t3"><div class="tg-thumb"><img id="tg-i3" src="assets/shots/screen.svg" alt="" /></div><div class="tg-meta"><div class="tg-num" id="tg-n3">03</div><div class="tg-label" id="tg-l3"></div><div class="tg-sub" id="tg-s3"></div><div class="tg-arrow">↗</div></div></div>
+        <div class="tg-tile" id="tg-t4"><div class="tg-thumb"><img id="tg-i4" src="assets/shots/screen.svg" alt="" /></div><div class="tg-meta"><div class="tg-num" id="tg-n4">04</div><div class="tg-label" id="tg-l4"></div><div class="tg-sub" id="tg-s4"></div><div class="tg-arrow">↗</div></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const gv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const tgEl = (id) => document.getElementById(id);
+    const tgCss = getComputedStyle(document.documentElement), tgTok = (n, d) => tgCss.getPropertyValue(n).trim() || d;
+    const tgDark = gv.theme === "dark";
+    tgEl("root").style.background = tgDark ? tgTok("--brand-ink", "#0a1424") : tgTok("--brand-cream", "#f6f4ef");
+    tgEl("tg-intro").style.color = tgDark ? "#ffffff" : tgTok("--brand-ink", "#0a1424");
+    tgEl("tg-kick").style.color = tgDark ? "#6cb8f0" : "#0f6aa8";
+    tgEl("tg-sub").style.color = tgDark ? "#c9d6e6" : "#384b5b";
+    if (gv.kicker !== undefined) tgEl("tg-kick").textContent = String(gv.kicker);
+    if (gv.title !== undefined) tgEl("tg-title").textContent = String(gv.title);
+    if (gv.sub !== undefined) { tgEl("tg-sub").textContent = String(gv.sub); if (!gv.sub) tgEl("tg-sub").style.display = "none"; }
+    const tints = ["#fdfcf9", "#eaf3fb", "#f6efe0", "#e3f1ef"];
+    const tiles = String(gv.tiles || "01|Restaurant|Sample Site|assets/shots/screen.svg").split(";").map((s) => s.split("|")).slice(0, 4);
+    for (let i = 1; i <= 4; i++) {
+      const d = tiles[i - 1];
+      tgEl("tg-t" + i).style.background = tints[i - 1];
+      if (!d) { tgEl("tg-t" + i).style.visibility = "hidden"; continue; }
+      tgEl("tg-n" + i).textContent = d[0] || ""; tgEl("tg-l" + i).textContent = d[1] || ""; tgEl("tg-s" + i).textContent = d[2] || "";
+      if (d[3]) tgEl("tg-i" + i).src = d[3];
+    }
+    const tgStep = +gv.step > 0 ? +gv.step : 0.504;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#tg-kick", { opacity: 0, y: "1.5vmin" }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.02)
+      .fromTo("#tg-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.inOut" }, 0.1)
+      .fromTo("#tg-title", { opacity: 0, y: "3vmin" }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.14)
+      .fromTo("#tg-sub", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.4);
+    for (let i = 1; i <= 4; i++) {
+      tl.fromTo("#tg-t" + i, { opacity: 0, y: "4vh", scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, 0.3 + (i - 1) * tgStep);
+    }
+    window.__timelines["tile-grid"] = tl;
+  </script>
+</template>

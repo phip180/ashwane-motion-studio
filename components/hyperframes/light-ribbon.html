@@ -1,0 +1,40 @@
+<!-- Studio component: light-ribbon (HyperFrames overlay scene, transparent). A soft glowing light streak that draws itself along a
+     wave and sweeps across the frame — a connective transition between scenes (mount it on an overlay lane across a cut).
+     Variables: color (default brand blue), y (vertical centre, % of height), direction ("ltr" | "rtl").
+     Graphics only (SVG blur on a drawn stroke, not on footage). Default length 0.9 s. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #lr-wrap { position: absolute; left: -40%; width: 180%; top: var(--lr-y, 42%); height: 40%; translate: 0 -50%; mix-blend-mode: screen; }
+    #lr-svg { width: 100%; height: 100%; overflow: visible; }
+  </style>
+  <div id="root" data-composition-id="ribbon" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"color","type":"color","label":"Colour","default":"#1687d9"},{"id":"y","type":"number","label":"Vertical centre %","default":42,"min":5,"max":95},{"id":"direction","type":"enum","label":"Direction","default":"ltr","options":[{"value":"ltr","label":"Left to right"},{"value":"rtl","label":"Right to left"}]}]'>
+    <div id="lr-wrap" class="clip" data-start="0" data-duration="0.9" data-layout-ignore>
+      <svg id="lr-svg" viewBox="0 0 1800 400" preserveAspectRatio="none">
+        <defs>
+          <filter id="lr-blur-wide" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="28" /></filter>
+          <filter id="lr-blur-core" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+        </defs>
+        <path id="lr-halo" d="M0,230 C200,120 360,300 560,210 S900,90 1100,200 S1500,300 1800,170" fill="none" stroke="#1687d9" stroke-width="70" stroke-linecap="round" filter="url(#lr-blur-wide)" opacity="0.85" />
+        <path id="lr-core" d="M0,230 C200,120 360,300 560,210 S900,90 1100,200 S1500,300 1800,170" fill="none" stroke="#bfe3ff" stroke-width="14" stroke-linecap="round" filter="url(#lr-blur-core)" />
+      </svg>
+    </div>
+  </div>
+  <script>
+    const rv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const color = rv.color || "#1687d9";
+    const halo = document.getElementById("lr-halo"), core = document.getElementById("lr-core"), wrap = document.getElementById("lr-wrap");
+    if (halo) halo.setAttribute("stroke", color);
+    if (wrap && rv.y !== undefined && rv.y !== "") wrap.style.top = (+rv.y) + "%";
+    const dir = rv.direction === "rtl" ? -1 : 1;
+    const len = 2400;  // generous dash length for the path
+    [halo, core].forEach((p) => { if (p) { p.setAttribute("stroke-dasharray", len); } });
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo([halo, core], { attr: { "stroke-dashoffset": dir * len } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, 0)
+      .fromTo(wrap, { xPercent: -12 * dir }, { xPercent: 12 * dir, duration: 0.9, ease: "power1.inOut" }, 0)
+      .fromTo(wrap, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 0)
+      .to(wrap, { opacity: 0, duration: 0.3, ease: "power2.in" }, 0.6);
+    window.__timelines["ribbon"] = tl;
+  </script>
+</template>

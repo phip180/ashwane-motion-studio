@@ -1,0 +1,62 @@
+<!-- Studio component: hud-frame (HyperFrames overlay, transparent; mount on the top lane for the whole film).
+     A persistent "designed system" frame: corner brackets, a title top-left, a running timecode top-right, the current chapter
+     bottom-left (e.g. "03 / HOSPITALITY") and a progress line along the bottom.
+     Variables: title, total (seconds), fps (timecode frames), chapters = "start|LABEL|tone;start|LABEL|tone;…" (≤ 16;
+     tone "d" = dark ink for light scenes, "l" = white for dark/blue scenes). Set the host's data-duration to the film length.
+     Render-safe: chapter labels are static spans switched with tl.set; timecode is a CSS counter computed with calc()/mod() from one
+     linearly tweened registered number (no per-frame textContent writes; needs Chromium ≥ 125 for mod()). -->
+<template>
+  <style>
+    @property --hud-t { syntax: "<number>"; inherits: true; initial-value: 0; }
+    @property --hud-si { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --hud-fi { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #hud { position: absolute; inset: 3.2vmin; color: #0a1424; font: 600 1.55vmin/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+    .hud-c { position: absolute; width: 3.4vmin; height: 3.4vmin; border: 0 solid currentColor; opacity: 0.75; }
+    #hud-c1 { left: 0; top: 0; border-left-width: 0.22vmin; border-top-width: 0.22vmin; }
+    #hud-c2 { right: 0; top: 0; border-right-width: 0.22vmin; border-top-width: 0.22vmin; }
+    #hud-c3 { left: 0; bottom: 0; border-left-width: 0.22vmin; border-bottom-width: 0.22vmin; }
+    #hud-c4 { right: 0; bottom: 0; border-right-width: 0.22vmin; border-bottom-width: 0.22vmin; }
+    #hud-title { position: absolute; left: 4.4vmin; top: 0.9vmin; opacity: 0.8; }
+    #hud-tc { position: absolute; right: 4.4vmin; top: 0.9vmin; opacity: 0.8; --hud-fps: 60;
+             --hud-si: calc(var(--hud-t) - 0.4999); --hud-fi: calc(mod(var(--hud-t) * var(--hud-fps), var(--hud-fps)) - 0.4999);
+             counter-reset: hs var(--hud-si) hf var(--hud-fi); }
+    #hud-tc::before { content: "● TC 00:" counter(hs, decimal-leading-zero) ":" counter(hf, decimal-leading-zero); }
+    #hud-chap { position: absolute; left: 4.4vmin; bottom: 0.9vmin; height: 1.6vmin; width: 60vmin; }
+    .hud-ch { position: absolute; left: 0; bottom: 0; white-space: nowrap; opacity: 0; }
+    #hud-bar { position: absolute; left: 66vmin; right: 4.4vmin; bottom: 1.5vmin; height: 0.2vmin; background: currentColor; opacity: 0.22; }
+    #hud-fill { position: absolute; left: 66vmin; right: 4.4vmin; bottom: 1.5vmin; height: 0.2vmin; background: currentColor; opacity: 0.85; transform-origin: left center; }
+  </style>
+  <div id="root" data-composition-id="hud" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"title","type":"string","label":"Title","default":"Motion reel ’26"},{"id":"total","type":"number","label":"Film length (s)","default":30},{"id":"fps","type":"number","label":"Timecode fps","default":60},{"id":"chapters","type":"string","label":"Chapters start|LABEL|tone;…","default":"0|01 / Intro|d"}]'>
+    <div id="hud" class="clip" data-start="0" data-duration="30" data-layout-ignore>
+      <div class="hud-c" id="hud-c1"></div><div class="hud-c" id="hud-c2"></div><div class="hud-c" id="hud-c3"></div><div class="hud-c" id="hud-c4"></div>
+      <div id="hud-title">Motion reel ’26</div>
+      <div id="hud-tc"></div>
+      <div id="hud-chap">
+        <span class="hud-ch" id="hud-ch1"></span><span class="hud-ch" id="hud-ch2"></span><span class="hud-ch" id="hud-ch3"></span><span class="hud-ch" id="hud-ch4"></span><span class="hud-ch" id="hud-ch5"></span><span class="hud-ch" id="hud-ch6"></span><span class="hud-ch" id="hud-ch7"></span><span class="hud-ch" id="hud-ch8"></span><span class="hud-ch" id="hud-ch9"></span><span class="hud-ch" id="hud-ch10"></span><span class="hud-ch" id="hud-ch11"></span><span class="hud-ch" id="hud-ch12"></span><span class="hud-ch" id="hud-ch13"></span><span class="hud-ch" id="hud-ch14"></span><span class="hud-ch" id="hud-ch15"></span><span class="hud-ch" id="hud-ch16"></span>
+      </div>
+      <div id="hud-bar"></div><div id="hud-fill"></div>
+    </div>
+  </div>
+  <script>
+    const hv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const total = +hv.total > 0 ? +hv.total : 30, fps = +hv.fps > 0 ? Math.round(+hv.fps) : 60;
+    document.getElementById("hud-title").textContent = hv.title !== undefined ? String(hv.title) : "Motion reel ’26";
+    const chaps = String(hv.chapters || "0|01 / Intro|d").split(";").map((s) => s.split("|")).filter((c) => c.length >= 2).slice(0, 16);
+    document.getElementById("hud-tc").style.setProperty("--hud-fps", fps);
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#hud", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0)
+      .fromTo(".hud-c", { scale: 1.6 }, { scale: 1, duration: 0.4, ease: "expo.out" }, 0)
+      .fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: total, ease: "none" }, 0)
+      .fromTo("#hud", { "--hud-t": 0 }, { "--hud-t": total, duration: total, ease: "none" }, 0);   // timecode = floor(t) : floor(frac(t)·fps) via CSS calc/mod
+    chaps.forEach(([t, label, tone], i) => {
+      const el = document.getElementById("hud-ch" + (i + 1)); el.textContent = label;
+      const start = +t, end = i + 1 < chaps.length ? +chaps[i + 1][0] : total + 1;
+      tl.fromTo(el, { opacity: 0, y: "1vmin" }, { opacity: 0.85, y: 0, duration: 0.2, ease: "power3.out" }, start + 0.05)
+        .set(el, { opacity: 0 }, end)
+        .set("#hud", { color: tone === "l" ? "#ffffff" : "#0a1424" }, start);
+    });
+    window.__timelines["hud"] = tl;
+  </script>
+</template>

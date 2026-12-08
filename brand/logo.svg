@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510">
+  <!-- Placeholder logo: replace with your own mark (keep the file name, or pass --logo to new-production.sh). -->
+  <circle cx="255" cy="255" r="150" fill="#1687D9"/>
+  <circle cx="255" cy="255" r="62" fill="#FFFFFF"/>
+  <text x="470" y="300" font-family="Inter, sans-serif" font-size="128" font-weight="900" letter-spacing="-4" fill="#0B2A5B">YOUR LOGO</text>
+</svg>

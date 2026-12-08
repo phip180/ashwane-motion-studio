@@ -1,0 +1,17 @@
+# Working productions: keep plans and records, never media or caches
+productions/*/renders/
+productions/*/cache/
+productions/*/snapshots/
+productions/*/assets/
+productions/*/node_modules/
+productions/*/.hyperframes/
+*.mp4
+*.mov
+*.webm
+.env
+.env.*
+archive/**/assets/
+archive/**/cache/
+.staging/
+__pycache__/
+node_modules/

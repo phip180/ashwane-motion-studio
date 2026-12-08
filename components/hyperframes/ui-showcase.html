@@ -1,0 +1,68 @@
+<!-- Studio component: ui-showcase (HyperFrames scene). Browser frame + screenshot + focus zoom + cursor click + callout.
+     Screenshot: assets/shots/screen.svg by default (variable "screen"); only cleared assets, synthetic/demo data (see manifest Exclusions).
+     Variables: screen, url, callout, cursorX/cursorY (% of the screenshot, unzoomed), focusX/focusY (% zoom centre), focusScale
+     (1.12 = gentle push-in; 1.6–2.0 = Miftahul "focus zoom" on the region that proves the claim). Default length 6 s
+     (retime with tools/retime-scene.sh). Vertical (9:16): the frame may use the full width; the caption sits below it. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); font-family: var(--font-body); }
+    #show-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #show-frame { position: relative; width: min(var(--content-w), 150vmin); aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden;
+                  background: var(--brand-paper); box-shadow: 0 4vmin 10vmin rgba(0, 0, 0, 0.45), 0 0 0 0.3vmin rgba(255, 255, 255, 0.08); }
+    #show-bar { height: 5.2%; display: flex; align-items: center; gap: 1vmin; padding: 0 1.8vmin; background: #e6ecf3; }
+    .show-dot { width: 1.3vmin; height: 1.3vmin; border-radius: 50%; background: var(--brand-mist); }
+    #show-url { margin-left: 1.5vmin; padding: 0.4vmin 1.6vmin; border-radius: 99px; background: var(--brand-white); color: var(--brand-graphite);
+                font: 400 var(--t-label)/1 var(--font-mono); }
+    #show-view { position: absolute; top: 5.2%; left: 0; right: 0; bottom: 0; overflow: hidden; }
+    #show-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transform-origin: 50% 30%; }
+    #show-cursor { position: absolute; width: 3.2vmin; height: 3.2vmin; left: 62%; top: 48%; }
+    #show-ripple { position: absolute; left: -2.4vmin; top: -2.4vmin; width: 4.8vmin; height: 4.8vmin; border-radius: 50%; border: 0.4vmin solid var(--accent); }
+    #show-callout { position: absolute; left: var(--safe-l); right: var(--safe-r); width: max-content; max-width: calc(100% - var(--safe-l) - var(--safe-r));
+                    bottom: var(--safe-b); padding: 1.6vmin 2.6vmin; border-radius: 1.2vmin; background: var(--brand-navy);
+                    color: var(--brand-white); font: 700 var(--t-body)/1.2 var(--font-display); border-left: 0.8vmin solid var(--accent); }
+    @media (max-aspect-ratio: 4/5) {
+      #show-stage { align-items: flex-start; padding-top: 17vh; }
+      #show-frame { width: 94vw; }
+      #show-callout { bottom: auto; top: calc(17vh + 94vw * 10 / 16 + 3vh); }
+    }
+  </style>
+  <div id="root" data-composition-id="showcase" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"screen","type":"string","label":"Screenshot","default":"assets/shots/screen.svg"},{"id":"url","type":"string","label":"URL label","default":"app.example.com"},{"id":"callout","type":"string","label":"Callout","default":"One dashboard for every team"},{"id":"cursorX","type":"number","label":"Cursor X %","default":62,"min":0,"max":100},{"id":"cursorY","type":"number","label":"Cursor Y %","default":48,"min":0,"max":100},{"id":"focusX","type":"number","label":"Focus X %","default":50,"min":0,"max":100},{"id":"focusY","type":"number","label":"Focus Y %","default":30,"min":0,"max":100},{"id":"focusScale","type":"number","label":"Focus zoom","default":1.12,"min":1,"max":3,"step":0.05}]'>
+    <div id="show-stage" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <div id="show-frame">
+        <div id="show-bar"><span class="show-dot"></span><span class="show-dot"></span><span class="show-dot"></span><span id="show-url" data-var-text="url">app.example.com</span></div>
+        <div id="show-view">
+          <img id="show-img" src="assets/shots/screen.svg" data-var-src="screen" alt="" />
+          <div id="show-cursor">
+            <div id="show-ripple"></div>
+            <svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 2l7.5 19 2.6-7.4L21 11z" fill="#0A1424" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="show-callout" class="clip" data-start="1.2" data-duration="4.6" data-track-index="1" data-var-text="callout">One dashboard for every team</div>
+  </div>
+  <script>
+    const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const num = (x, d) => (x === undefined || x === null || x === "" || isNaN(+x) ? d : +x);
+    const fx = num(v.focusX, 50), fy = num(v.focusY, 30), fs = num(v.focusScale, 1.12);
+    const cx = num(v.cursorX, 62), cy = num(v.cursorY, 48);
+    const clamp = (p) => Math.max(4, Math.min(92, p));
+    // the cursor target after the zoom: same screenshot point, scaled about the focus
+    const zx = clamp(fx + (cx - fx) * fs), zy = clamp(fy + (cy - fy) * fs);
+    const img = document.getElementById("show-img");
+    const cur = document.getElementById("show-cursor");
+    if (img) img.style.transformOrigin = fx + "% " + fy + "%";
+    if (cur) { cur.style.left = zx + "%"; cur.style.top = zy + "%"; }
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#show-frame", { y: "12vmin", opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: "expo.out" }, 0)
+      .fromTo("#show-img", { scale: 1 }, { scale: fs, duration: 1.1, ease: "power2.inOut" }, 0.9)
+      .fromTo("#show-cursor", { x: "-18vmin", y: "10vmin", opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.8, ease: "power2.inOut" }, 1.6)
+      .fromTo("#show-cursor", { scale: 1 }, { scale: 0.82, duration: 0.12, ease: "power2.in", yoyo: true, repeat: 1 }, 2.45)
+      .fromTo("#show-ripple", { scale: 0.2, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 0.6, ease: "power2.out" }, 2.5)
+      .fromTo("#show-callout", { x: "-6vmin", opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 1.2)
+      .to("#show-callout", { opacity: 0, duration: 0.3, ease: "power2.in" }, 5.4)
+      .to("#show-frame", { opacity: 0, y: "-6vmin", duration: 0.4, ease: "power3.in" }, 5.55);
+    window.__timelines["showcase"] = tl;
+  </script>
+</template>

@@ -1,0 +1,50 @@
+<!-- Studio component: glitch-word (HyperFrames scene). One huge word on a solid ground, torn into 6 horizontal slices that
+     jitter apart on entry and snap together on the beat, with an RGB-split flash; then holds clean.
+     Variables: text (1–2 words), dot (accent full stop: true/false), ground (colour), ink (colour), dotColor.
+     Default length 1.1 s. Deterministic: offsets are fixed tables, no Math.random. Graphics only — never apply to faces. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0a1424; overflow: hidden; }
+    #gw-box { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--t-hero) * 2.3); translate: 0 -50%; }
+    .gw-s { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; white-space: nowrap;
+            font: 900 calc(var(--t-hero) * 2)/1 var(--font-display); letter-spacing: -0.045em; text-transform: uppercase; }
+    #gw-s1 { clip-path: inset(0 0 83% 0); } #gw-s2 { clip-path: inset(17% 0 66% 0); } #gw-s3 { clip-path: inset(34% 0 50% 0); }
+    #gw-s4 { clip-path: inset(50% 0 33% 0); } #gw-s5 { clip-path: inset(67% 0 17% 0); } #gw-s6 { clip-path: inset(83% 0 0 0); }
+    .gw-dot { color: #1687d9; }
+    #gw-red, #gw-cyan { mix-blend-mode: screen; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="glitch" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"text","type":"string","label":"Word","default":"Full-stack"},{"id":"dot","type":"boolean","label":"Accent full stop","default":true},{"id":"ground","type":"color","label":"Ground","default":"#0a1424"},{"id":"ink","type":"color","label":"Ink","default":"#ffffff"},{"id":"dotColor","type":"color","label":"Dot colour","default":"#1687d9"}]'>
+    <div id="gw-box" class="clip" data-start="0" data-duration="1.1" data-layout-allow-overflow>
+      <div class="gw-s" id="gw-red" style="color:#ff3b5c"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-cyan" style="color:#33d6ff"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s1"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s2"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s3"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s4"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s5"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+      <div class="gw-s" id="gw-s6"><span class="gw-t">Full-stack</span><span class="gw-dot">.</span></div>
+    </div>
+  </div>
+  <script>
+    const gv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const word = gv.text !== undefined ? String(gv.text) : "Full-stack", showDot = !(gv.dot === false || gv.dot === "false");
+    document.querySelectorAll("#gw-box .gw-t").forEach((e) => { e.textContent = word; });
+    document.querySelectorAll("#gw-box .gw-dot").forEach((e) => { e.style.display = showDot ? "" : "none"; e.style.color = gv.dotColor || "#1687d9"; });
+    document.getElementById("root").style.background = gv.ground || "#0a1424";
+    for (let i = 1; i <= 6; i++) document.getElementById("gw-s" + i).style.color = gv.ink || "#ffffff";
+    // fixed jitter table (vw): three hits, then snap to 0 at 0.32 s
+    const J = [[-9, 6, -3, 0], [7, -4, 2, 0], [-5, 9, -6, 0], [11, -7, 4, 0], [-8, 3, -2, 0], [6, -10, 5, 0]];
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#gw-box", { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0)
+      .fromTo("#gw-box", { scaleX: 1.25 }, { scaleX: 1, duration: 0.32, ease: "expo.out" }, 0);
+    J.forEach((row, i) => {
+      const id = "#gw-s" + (i + 1);
+      tl.set(id, { x: row[0] + "vw" }, 0).set(id, { x: row[1] + "vw" }, 0.08).set(id, { x: row[2] + "vw" }, 0.16)
+        .to(id, { x: 0, duration: 0.14, ease: "expo.out" }, 0.22);
+    });
+    tl.set("#gw-red", { opacity: 0.9, x: "-1.4vw" }, 0.22).set("#gw-cyan", { opacity: 0.9, x: "1.4vw" }, 0.22)
+      .to(["#gw-red", "#gw-cyan"], { x: 0, opacity: 0, duration: 0.2, ease: "power2.out" }, 0.26);
+    window.__timelines["glitch"] = tl;
+  </script>
+</template>

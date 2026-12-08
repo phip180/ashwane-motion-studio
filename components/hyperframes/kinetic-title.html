@@ -1,0 +1,54 @@
+<!-- Studio component: kinetic-title (HyperFrames scene). Mount once per composition id.
+     Masked line reveal + accent rule + kicker/sub. Units are vmin, so it works at 16:9, 9:16 and 1:1.
+     Variables: kicker, headline, sub, accent (one keyword of the headline drawn in the accent colour, Miftahul hierarchy rule),
+     subStyle ("text" | "cta": sub becomes a prominent accent pill for end cards). Default length 4 s (retime with tools/retime-scene.sh). -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); font-family: var(--font-display); }
+    #title-bg { position: absolute; inset: 0; background: radial-gradient(120vmin 80vmin at 20% 30%, var(--ground-2), transparent 70%); }
+    #title-card { position: absolute; left: var(--safe-l); right: var(--safe-r); top: var(--title-y, 50%); translate: 0 -50%; }
+    #title-kicker { color: var(--accent-ink); font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+    .title-mask { overflow: hidden; padding: 0.6vmin 0; }
+    #title-headline { color: var(--ink); font: 900 var(--t-hero)/0.98 var(--font-display); letter-spacing: var(--tracking-tight); }
+    #title-rule { height: 0.8vmin; width: 22vmin; background: var(--accent); margin: 3vmin 0 2.6vmin; transform-origin: left center; }
+    #title-sub { color: var(--ink-soft); font: 400 var(--t-body)/1.3 var(--font-body); max-width: 100%; }
+    #title-sub.is-cta { display: inline-block; margin-top: 0.6vmin; padding: 1.4vmin 2.8vmin; border-radius: 99px; background: var(--accent);
+                        color: var(--brand-white); font: 700 calc(var(--t-body) * 1.25)/1 var(--font-display); letter-spacing: -0.01em; }
+    #title-hacc { color: var(--accent); }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"kicker","type":"string","label":"Kicker","default":"YOUR BRAND"},{"id":"headline","type":"string","label":"Headline","default":"Ideas that move"},{"id":"sub","type":"string","label":"Sub line","default":"Motion made in your studio"},{"id":"accent","type":"string","label":"Accent keyword","default":""},{"id":"subStyle","type":"enum","label":"Sub style","default":"text","options":[{"value":"text","label":"Text"},{"value":"cta","label":"Call to action"}]}]'>
+    <div id="title-bg"></div>
+    <div id="title-card" class="clip" data-start="0" data-duration="4" data-track-index="0">
+      <div class="title-mask" data-layout-allow-overflow><div id="title-kicker" data-var-text="kicker">YOUR BRAND</div></div>
+      <div class="title-mask" data-layout-allow-overflow><div id="title-headline"><span id="title-hpre">Ideas that move</span><span id="title-hacc"></span><span id="title-hpost"></span></div></div>
+      <div id="title-rule"></div>
+      <div class="title-mask" data-layout-allow-overflow><div id="title-sub" data-var-text="sub">Motion made in your studio</div></div>
+    </div>
+  </div>
+  <script>
+    const tv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    // Accent keyword (render-safe): spans live in the source markup, the script only sets text and a literal colour.
+    // innerHTML changes and var() on the span are lost/unresolved in the render pipeline (verified 2026-11-30).
+    const hpre = document.getElementById("title-hpre"), hacc = document.getElementById("title-hacc"), hpost = document.getElementById("title-hpost");
+    if (hpre && tv.headline) {
+      const i = tv.accent ? tv.headline.indexOf(tv.accent) : -1;
+      if (i >= 0) {
+        hpre.textContent = tv.headline.slice(0, i); hacc.textContent = tv.accent; hpost.textContent = tv.headline.slice(i + tv.accent.length);
+        hacc.style.color = getComputedStyle(document.documentElement).getPropertyValue("--brand-blue").trim() || "#1687d9";
+      } else { hpre.textContent = tv.headline; hacc.textContent = ""; hpost.textContent = ""; }
+    }
+    const sub = document.getElementById("title-sub");
+    if (sub && tv.subStyle === "cta") sub.classList.add("is-cta");
+    if (sub && tv.sub === "") sub.style.display = "none";
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#title-kicker", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "power3.out" }, 0.15)
+      .fromTo("#title-headline", { yPercent: 105 }, { yPercent: 0, duration: 0.75, ease: "expo.out" }, 0.3)
+      .fromTo("#title-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power4.inOut" }, 0.7)
+      .fromTo("#title-sub", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.9)
+      .fromTo("#title-bg", { opacity: 0.4, scale: 1.08 }, { opacity: 1, scale: 1, duration: 4, ease: "none" }, 0)
+      .to(["#title-kicker", "#title-headline", "#title-sub"], { yPercent: -110, duration: 0.4, ease: "power3.in", stagger: 0.05 }, 3.35)
+      .to("#title-rule", { scaleX: 0, transformOrigin: "right center", duration: 0.35, ease: "power3.in" }, 3.4);
+    window.__timelines["title"] = tl;
+  </script>
+</template>

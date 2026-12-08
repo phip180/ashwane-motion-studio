@@ -1,0 +1,62 @@
+<!-- Studio component: headline-xl (HyperFrames scene). One giant word that fills the content width (auto-fitted), a small kicker
+     above it and one italic-serif supporting line below — one idea, three text elements max (References principles 1, 3, 5).
+     Letters blur in one by one; the optional accent full stop pops in last. Technique from fast motion reels (one huge word, accent full stop).
+     Variables: kicker, word (≤ 14 letters), dot (accent full stop), line (serif), theme ("light" paper | "stage" dark), fit (% of width).
+     Default length 3.026 s (6 beats at 119 BPM). Render-safe: 14 letter spans live in the markup; the script only sets textContent/style. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #f6f4ef; overflow: hidden; font-family: var(--font-display); }
+    #hx-box { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 50%; translate: 0 -54%; }
+    #hx-kick { font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+    #hx-word { display: inline-block; white-space: nowrap; font: 800 var(--t-xl)/0.86 var(--font-display); letter-spacing: -0.045em; margin: 2.2vmin 0 0 -0.06em; }
+    .hx-ch { display: inline-block; }
+    #hx-dot { display: inline-block; }
+    #hx-line { font: italic 400 var(--t-h2)/1.1 var(--font-serif); margin-top: 3.2vmin; }
+  </style>
+  <div id="root" data-composition-id="headline" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"kicker","type":"string","label":"Kicker","default":"I build"},{"id":"word","type":"string","label":"Giant word","default":"WEBSITES"},{"id":"dot","type":"boolean","label":"Accent full stop","default":true},{"id":"line","type":"string","label":"Serif line","default":"businesses are proud of."},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Paper"},{"value":"stage","label":"Stage (dark)"}]},{"id":"fit","type":"number","label":"Word width (% of content width)","default":100,"min":40,"max":100}]'>
+    <div id="hx-wrap" class="clip" data-start="0" data-duration="3.026">
+      <div id="hx-box">
+        <div id="hx-kick">I build</div>
+        <div id="hx-word"><span class="hx-ch" id="hx-c1">W</span><span class="hx-ch" id="hx-c2">E</span><span class="hx-ch" id="hx-c3">B</span><span class="hx-ch" id="hx-c4">S</span><span class="hx-ch" id="hx-c5">I</span><span class="hx-ch" id="hx-c6">T</span><span class="hx-ch" id="hx-c7">E</span><span class="hx-ch" id="hx-c8">S</span><span class="hx-ch" id="hx-c9"></span><span class="hx-ch" id="hx-c10"></span><span class="hx-ch" id="hx-c11"></span><span class="hx-ch" id="hx-c12"></span><span class="hx-ch" id="hx-c13"></span><span class="hx-ch" id="hx-c14"></span><span id="hx-dot">.</span></div>
+        <div id="hx-line">businesses are proud of.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const hxv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const hxEl = (id) => document.getElementById(id);
+    const hxCss = getComputedStyle(document.documentElement), hxTok = (n, d) => hxCss.getPropertyValue(n).trim() || d;
+    const hxStage = hxv.theme === "stage";
+    hxEl("root").style.background = hxStage ? hxTok("--stage", "#0b0e14") : hxTok("--brand-cream", "#f6f4ef");
+    hxEl("hx-box").style.color = hxStage ? "#ffffff" : hxTok("--brand-ink", "#0a1424");
+    hxEl("hx-kick").style.color = hxStage ? "#6cb8f0" : hxTok("--brand-blue-deep", "#0f6aa8");
+    hxEl("hx-dot").style.color = hxTok("--brand-blue", "#1687d9");
+    if (hxv.kicker !== undefined) { hxEl("hx-kick").textContent = String(hxv.kicker); if (!hxv.kicker) hxEl("hx-kick").style.display = "none"; }
+    if (hxv.line !== undefined) { hxEl("hx-line").textContent = String(hxv.line); if (!hxv.line) hxEl("hx-line").style.display = "none"; }
+    if (hxv.dot === false || hxv.dot === "false") hxEl("hx-dot").style.display = "none";
+    const hxWord = Array.from(String(hxv.word || "WEBSITES")).slice(0, 14);
+    for (let i = 1; i <= 14; i++) {
+      const c = hxEl("hx-c" + i);
+      if (i <= hxWord.length) c.textContent = hxWord[i - 1] === " " ? " " : hxWord[i - 1]; else c.style.display = "none";
+    }
+    // Auto-fit: scale the word so it spans `fit` % of the content box (measured; refined once fonts are ready).
+    const hxFit = () => {
+      const box = hxEl("hx-box").getBoundingClientRect().width, word = hxEl("hx-word");
+      const cur = parseFloat(getComputedStyle(word).fontSize), w = word.getBoundingClientRect().width;
+      if (box > 0 && w > 0) word.style.fontSize = (cur * box * ((hxv.fit ? +hxv.fit : 100) / 100) / w).toFixed(2) + "px";
+    };
+    hxFit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hxFit);
+    const tl = gsap.timeline({ paused: true });
+    const hxChars = hxWord.map((_, i) => "#hx-c" + (i + 1));
+    tl.fromTo("#hx-kick", { opacity: 0, y: "1.6vmin", filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0)
+      .fromTo(hxChars, { opacity: 0.28, yPercent: 14, scale: 1.18, filter: "blur(18px)" }, { opacity: 1, yPercent: 0, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out", stagger: 0.028 }, 0)
+      .fromTo("#hx-dot", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out", transformOrigin: "50% 80%" }, hxWord.length * 0.028 + 0.14)
+      .fromTo("#hx-line", { opacity: 0, y: "2.4vmin", filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0.7)
+      // slow settle during the hold, then a quick blur-out that lands exactly on the cut
+      .fromTo("#hx-box", { scale: 1 }, { scale: 1.025, duration: 2.75, ease: "none", transformOrigin: "0% 50%" }, 0)
+      .to("#hx-box", { scale: 1.14, filter: "blur(7px)", duration: 0.26, ease: "power3.in" }, 2.76);
+    window.__timelines["headline"] = tl;
+  </script>
+</template>

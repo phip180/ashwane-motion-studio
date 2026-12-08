@@ -1,0 +1,56 @@
+<!-- Studio component: editorial-line (HyperFrames scene). Two-voice headline: line 1 in bold grotesk (the claim), line 2 in italic
+     serif (the twist), optional kicker, and a highlighter swipe that wipes behind ONE keyword (in either line).
+     Variables: kicker, line1, line2, highlight (a word or phrase contained in line1 or line2), align ("left" | "center"),
+     theme ("light" | "dark" | "accent"), top (vertical centre %). Default length 2.5 s.
+     Render-safe: all spans are static markup; the script only splits text into them with textContent and sets literal colours. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); overflow: hidden; }
+    #el-wrap { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 50%; translate: 0 -50%; }
+    #el-kick { font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2.6vmin; }
+    .el-line { display: block; white-space: nowrap; }
+    #el-l1 { font: 900 var(--t-hero)/1.02 var(--font-display); letter-spacing: var(--tracking-tight); }
+    #el-l2 { font: italic 400 calc(var(--t-hero) * 1.04)/1.08 var(--font-serif); letter-spacing: -0.01em; }
+    .el-key { position: relative; display: inline-block; padding: 0 0.12em; margin: 0 -0.12em;
+              background-repeat: no-repeat; background-position: 0 88%; background-size: 0% 46%; }
+  </style>
+  <div id="root" data-composition-id="editorial" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"kicker","type":"string","label":"Kicker","default":"Full-stack developer"},{"id":"line1","type":"string","label":"Line 1 (bold claim)","default":"I build the systems"},{"id":"line2","type":"string","label":"Line 2 (italic serif twist)","default":"businesses run on."},{"id":"highlight","type":"string","label":"Highlighted word/phrase","default":"businesses"},{"id":"align","type":"enum","label":"Align","default":"left","options":[{"value":"left","label":"Left"},{"value":"center","label":"Centre"}]},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light paper"},{"value":"dark","label":"Dark"},{"value":"accent","label":"Brand blue"}]},{"id":"top","type":"number","label":"Vertical centre %","default":50,"min":20,"max":80}]'>
+    <div id="el-wrap" class="clip" data-start="0" data-duration="2.5">
+      <div id="el-kick">Full-stack developer</div>
+      <div class="el-line" id="el-l1"><span id="el-a1">I build the systems</span><span class="el-key" id="el-k1"></span><span id="el-b1"></span></div>
+      <div class="el-line" id="el-l2"><span id="el-a2"></span><span class="el-key" id="el-k2">businesses</span><span id="el-b2"> run on.</span></div>
+    </div>
+  </div>
+  <script>
+    const ev = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const css = getComputedStyle(document.documentElement), tok = (n, d) => css.getPropertyValue(n).trim() || d;
+    const themes = {
+      light:  { bg: tok("--brand-cream", "#f6f4ef"), ink: tok("--brand-ink", "#0a1424"), kick: "#0f6aa8", mark: "rgba(22,135,217,0.30)" },
+      dark:   { bg: tok("--brand-ink", "#0a1424"), ink: "#ffffff", kick: "#6cb8f0", mark: "rgba(22,135,217,0.55)" },
+      accent: { bg: tok("--brand-blue", "#1687d9"), ink: "#ffffff", kick: "#dff0ff", mark: "rgba(10,20,36,0.35)" } };
+    const th = themes[ev.theme] || themes.light;
+    const $ = (id) => document.getElementById(id);
+    $("root").style.background = th.bg; $("el-wrap").style.color = th.ink; $("el-kick").style.color = th.kick;
+    if (ev.align === "center") $("el-wrap").style.textAlign = "center";
+    if (ev.top !== undefined && ev.top !== "") $("el-wrap").style.top = (+ev.top) + "%";
+    const kick = ev.kicker !== undefined ? String(ev.kicker) : "Full-stack developer";
+    $("el-kick").textContent = kick; if (!kick) $("el-kick").style.display = "none";
+    const L = [ev.line1 !== undefined ? String(ev.line1) : "I build the systems", ev.line2 !== undefined ? String(ev.line2) : "businesses run on."];
+    const hl = ev.highlight !== undefined ? String(ev.highlight) : "businesses";
+    let keyId = null;
+    L.forEach((txt, i) => {
+      const n = i + 1, at = hl ? txt.indexOf(hl) : -1;
+      if (at >= 0 && !keyId) { $("el-a" + n).textContent = txt.slice(0, at); $("el-k" + n).textContent = hl; $("el-b" + n).textContent = txt.slice(at + hl.length); keyId = "#el-k" + n; }
+      else { $("el-a" + n).textContent = txt; $("el-k" + n).textContent = ""; $("el-b" + n).textContent = ""; }
+      if (!txt) $("el-l" + n).style.display = "none";
+    });
+    if (keyId) document.querySelector(keyId).style.backgroundImage = "linear-gradient(" + th.mark + "," + th.mark + ")";
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#el-kick", { opacity: 0, y: "2vmin" }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.05)
+      .fromTo("#el-l1", { opacity: 0, yPercent: 40, filter: "blur(10px)" }, { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: 0.4, ease: "expo.out" }, 0.12)
+      .fromTo("#el-l2", { opacity: 0, yPercent: 40, filter: "blur(10px)" }, { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.4);
+    if (keyId) tl.fromTo(keyId, { backgroundSize: "0% 46%" }, { backgroundSize: "100% 46%", duration: 0.35, ease: "power3.inOut" }, 0.75);
+    window.__timelines["editorial"] = tl;
+  </script>
+</template>

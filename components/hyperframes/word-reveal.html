@@ -1,0 +1,45 @@
+<!-- Studio component: word-reveal (HyperFrames scene). One short line, revealed one word at a time with a motion-blur
+     entrance, one accent keyword, on a LIGHT or DARK ground (use the light theme as a contrast-flip beat between dark scenes).
+     Variables: text (≤ 6 words), accent (one word of text), theme ("light" | "dark" | "accent" brand-blue ground), step (seconds between words; use the beat).
+     Render-safe: word slots are static spans; the script only sets text and a literal colour (innerHTML / var() on injected
+     nodes do not survive the render pipeline, verified 2026-11-30). Default length 2 s (retime with tools/retime-scene.sh). -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--brand-white); font-family: var(--font-display); overflow: hidden; }
+    #wr-line { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 46%; translate: 0 -50%; text-align: left;
+               color: var(--brand-ink); font: 900 var(--t-hero)/1.04 var(--font-display); letter-spacing: var(--tracking-tight); }
+    .wr-w { display: inline-block; margin-right: 0.24em; }
+  </style>
+  <div id="root" data-composition-id="wordreveal" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"text","type":"string","label":"Line (≤ 6 words)","default":"Let&#39;s build together."},{"id":"accent","type":"string","label":"Accent word","default":"build"},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"},{"value":"accent","label":"Brand blue"}]},{"id":"step","type":"number","label":"Seconds between words","default":0.27,"min":0.05,"max":1,"step":0.01}]'>
+    <div id="wr-line" class="clip" data-start="0" data-duration="2">
+      <span class="wr-w" id="wr-w1">Let's</span><span class="wr-w" id="wr-w2">build</span><span class="wr-w" id="wr-w3">together.</span><span class="wr-w" id="wr-w4"></span><span class="wr-w" id="wr-w5"></span><span class="wr-w" id="wr-w6"></span>
+    </div>
+  </div>
+  <script>
+    const wv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const css = getComputedStyle(document.documentElement);
+    const tok = (n, d) => css.getPropertyValue(n).trim() || d;
+    const TH = { light: [tok("--brand-cream", "#f6f4ef"), tok("--brand-ink", "#0a1424"), tok("--brand-blue", "#1687d9")],
+                 dark: [tok("--brand-ink", "#0a1424"), "#ffffff", tok("--brand-blue", "#1687d9")],
+                 accent: [tok("--brand-blue", "#1687d9"), "#ffffff", tok("--brand-ink", "#0a1424")] };
+    const th = TH[wv.theme] || TH.light;
+    const rootEl = document.getElementById("root"), line = document.getElementById("wr-line");
+    if (rootEl) rootEl.style.background = th[0];
+    if (line) line.style.color = th[1];
+    const words = String(wv.text || "Let's build together.").trim().split(/\s+/).slice(0, 6);
+    const step = +wv.step > 0 ? +wv.step : 0.27;
+    const accentColor = th[2];
+    for (let i = 1; i <= 6; i++) {
+      const el = document.getElementById("wr-w" + i); if (!el) continue;
+      const w = words[i - 1] || ""; el.textContent = w;
+      if (!w) el.style.display = "none";
+      else if (wv.accent && w.replace(/[^\w'-]/g, "") === String(wv.accent).replace(/[^\w'-]/g, "")) el.style.color = accentColor;
+    }
+    const tl = gsap.timeline({ paused: true });
+    for (let i = 1; i <= words.length; i++) {
+      tl.fromTo("#wr-w" + i, { opacity: 0, x: "-4vmin", filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.18, ease: "power3.out" }, 0.08 + (i - 1) * step);
+    }
+    window.__timelines["wordreveal"] = tl;
+  </script>
+</template>

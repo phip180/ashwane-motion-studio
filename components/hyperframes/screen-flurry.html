@@ -1,0 +1,48 @@
+<!-- Studio component: screen-flurry (HyperFrames scene). A sub-second cold open: up to 4 screens flash full-frame, one per `step`,
+     each whipping in sideways (alternating direction) with render-time motion blur, the last one pushing gently toward the cut.
+     References principle 7 (motion blur on fast moves) — technique from fast motion-reel flurries and 3D portfolio reels.
+     Variables: shots = "src|posY;src|posY;…" (1–4; posY = object-position Y in %, 0 = top), step (seconds per shot), ground (colour behind).
+     Default length 1.008 s (2 beats at 119 BPM). Render-safe: static markup; the script only sets src, style and literal colours. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0e14; overflow: hidden; }
+    .fl-shot { position: absolute; inset: 0; opacity: 0; }
+    .fl-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; display: block; }
+  </style>
+  <div id="root" data-composition-id="flurry" data-width="1920" data-height="1080" data-motion-blur="on"
+       data-composition-variables='[{"id":"shots","type":"string","label":"Shots src|posY;… (1–4)","default":"assets/shots/screen.svg|0"},{"id":"step","type":"number","label":"Seconds per shot","default":0.252},{"id":"ground","type":"color","label":"Ground","default":"#0b0e14"}]'>
+    <div id="fl-wrap" class="clip" data-start="0" data-duration="1.008" data-layout-allow-overflow>
+      <div class="fl-shot" id="fl-s1"><img id="fl-i1" src="assets/shots/screen.svg" alt="" /></div>
+      <div class="fl-shot" id="fl-s2"><img id="fl-i2" src="assets/shots/screen.svg" alt="" /></div>
+      <div class="fl-shot" id="fl-s3"><img id="fl-i3" src="assets/shots/screen.svg" alt="" /></div>
+      <div class="fl-shot" id="fl-s4"><img id="fl-i4" src="assets/shots/screen.svg" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    const flv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const flEl = (id) => document.getElementById(id);
+    if (flv.ground) flEl("root").style.background = String(flv.ground);
+    const flShots = String(flv.shots || "assets/shots/screen.svg|0").split(";").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+    const flStep = flv.step ? +flv.step : 0.252;
+    flShots.forEach((s, i) => {
+      const [src, pos] = s.split("|");
+      flEl("fl-i" + (i + 1)).src = src;
+      flEl("fl-i" + (i + 1)).style.objectPosition = "50% " + (pos === undefined ? 0 : +pos) + "%";
+    });
+    for (let i = flShots.length + 1; i <= 4; i++) flEl("fl-s" + i).style.display = "none";
+    const tl = gsap.timeline({ paused: true });
+    flShots.forEach((_, i) => {
+      const t = i * flStep, dir = i % 2 ? -1 : 1, id = "#fl-s" + (i + 1);
+      // whip in: 0.16 s from the side, slight overscale settling to 1.0
+      tl.fromTo(id, { opacity: 1, xPercent: 34 * dir, scale: 1.12 }, { opacity: 1, xPercent: 0, scale: 1.0, duration: 0.16, ease: "expo.out", immediateRender: i === 0 }, t);
+      if (i < flShots.length - 1) {
+        tl.to(id, { xPercent: -10 * dir, duration: flStep - 0.16, ease: "none" }, t + 0.16)
+          .set(id, { opacity: 0 }, t + flStep);
+      } else {
+        // last shot pushes toward the camera into the cut
+        tl.to(id, { scale: 1.08, duration: Math.max(0.1, 1.008 - t - 0.16), ease: "power2.in" }, t + 0.16);
+      }
+    });
+    window.__timelines["flurry"] = tl;
+  </script>
+</template>

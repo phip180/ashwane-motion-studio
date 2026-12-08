@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200">
+  <!-- Placeholder portrait. Replace with a photo imported via tools/import-media.sh -->
+  <rect width="900" height="1200" fill="#384B5B"/>
+  <circle cx="450" cy="470" r="190" fill="#C9D6E6" opacity=".55"/>
+  <path d="M130 1200c0-210 140-380 320-380s320 170 320 380z" fill="#C9D6E6" opacity=".55"/>
+  <text x="450" y="1120" font-family="Inter, sans-serif" font-size="44" font-weight="700" fill="#F4F7FB" text-anchor="middle">PORTRAIT PLACEHOLDER</text>
+</svg>

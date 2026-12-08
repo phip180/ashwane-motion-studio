@@ -1,0 +1,40 @@
+<!-- Studio component: end-lockup (HyperFrames scene). The calm closing lockup, centred: name (Inter 800), one serif line, and a CTA
+     pill in the accent colour — three elements, one accent, long hold. Technique from editorial launch lockups and promo end cards
+     (centred name, quiet line, single pill) — techniques only. Make it the last scene: the film holds its final frame.
+     Variables: name, line, cta (pill text, JetBrains Mono), theme ("light" paper | "stage" dark). Default length 4.79 s. Render-safe. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #f6f4ef; overflow: hidden; font-family: var(--font-display); }
+    #el-box { position: absolute; left: var(--safe-l); right: var(--safe-r); top: 50%; translate: 0 -50%; text-align: center; }
+    #el-name { font: 800 calc(var(--t-h1) * 1.55)/0.95 var(--font-display); letter-spacing: var(--tracking-tight); }
+    #el-line { font: italic 400 calc(var(--t-h2) * 1.15)/1.15 var(--font-serif); margin-top: 3.4vmin; }
+    #el-pill { display: inline-block; margin-top: 5.6vmin; padding: 2.2vmin 4.2vmin; border-radius: 99px; background: #1687d9; color: #ffffff;
+               font: 600 calc(var(--t-label) * 1.2)/1 var(--font-mono); letter-spacing: 0.02em; }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"name","type":"string","label":"Name","default":"Full Name"},{"id":"line","type":"string","label":"Serif line","default":"open to new roles."},{"id":"cta","type":"string","label":"CTA pill","default":"github.com/you"},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Paper"},{"value":"stage","label":"Stage (dark)"}]}]'>
+    <div id="el-wrap" class="clip" data-start="0" data-duration="4.79">
+      <div id="el-box">
+        <div id="el-name" data-var-text="name">Full Name</div>
+        <div id="el-line" data-var-text="line">open to new roles.</div>
+        <div id="el-pill" data-var-text="cta">github.com/you</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const elv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const elEl = (id) => document.getElementById(id);
+    const elCss = getComputedStyle(document.documentElement), elTok = (n, d) => elCss.getPropertyValue(n).trim() || d;
+    const elStage = elv.theme === "stage";
+    elEl("root").style.background = elStage ? elTok("--stage", "#0b0e14") : elTok("--brand-cream", "#f6f4ef");
+    elEl("el-name").style.color = elStage ? "#ffffff" : elTok("--brand-ink", "#0a1424");
+    elEl("el-line").style.color = elStage ? "#c9d6e6" : elTok("--brand-graphite", "#384b5b");
+    elEl("el-pill").style.background = elTok("--brand-blue", "#1687d9");
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#el-name", { opacity: 0, y: "3vmin", filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 0.1)
+      .fromTo("#el-line", { opacity: 0, y: "2.4vmin", filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.4)
+      .fromTo("#el-pill", { opacity: 0, y: "2vmin", scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "expo.out" }, 0.7)
+      .fromTo("#el-box", { scale: 1 }, { scale: 1.03, duration: 4.6, ease: "none" }, 0.1);
+    window.__timelines["end"] = tl;
+  </script>
+</template>

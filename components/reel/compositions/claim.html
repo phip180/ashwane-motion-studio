@@ -1,0 +1,47 @@
+<template>
+  <!-- STARTER MIDDLE SCENE: replace or repeat it. Shows the three moves every middle scene needs: it grows out of the scene before (blue floods from the dot's slam), it changes inside itself on a beat (the wall snaps up), and it becomes the next scene (the dot floods the frame).
+       Put real app recordings (tools/capture/clip.mjs) on the paper half. Words: REEL.text.claim = [[line, line], [line, line]], no full stops: the dot is the full stop. -->
+  <link rel="stylesheet" href="assets/brand/film.css" />
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Figtree", sans-serif; }
+    #cl-a, #cl-b { position: absolute; inset: 0; overflow: hidden; }
+    #cl-a { background: var(--blue); color: var(--white); } #cl-b { background: var(--paper); color: var(--blue); }
+    #cl-field { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .cam { position: absolute; inset: 0; transform-origin: 700px 540px; }
+    .txt { position: absolute; left: 110px; font-weight: 900; letter-spacing: -0.045em; white-space: nowrap; line-height: 1; }
+    .txt [data-line] { display: block; overflow: hidden; height: 1.02em; line-height: 1em; padding: 0.04em 0.06em 0; margin: -0.04em -0.06em -0.1em; }
+    .ch { display: inline-block; }
+    #cl-dot { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; background: var(--dot); }
+  </style>
+  <div id="root" data-composition-id="claim" data-width="1920" data-height="1080">
+    <div id="cl-a"><canvas id="cl-field" width="1920" height="1080"></canvas><div class="cam" data-layout-allow-overflow data-layout-allow-overlap><div class="txt" data-layout-allow-overlap data-layout-allow-occlusion><span data-line></span><span data-line></span></div></div></div>
+    <div id="cl-b"><div class="cam" data-layout-allow-overflow data-layout-allow-overlap><div class="txt" data-layout-allow-overlap data-layout-allow-occlusion><span data-line></span><span data-line></span></div></div></div>
+    <div id="cl-dot"></div>
+  </div>
+  <script>
+    document.fonts.load(`900 100px "${window.REEL.font}"`, window.REEL.text.claim.flat().join("")).then(() => {
+      const F = window.Film, $ = (s) => document.querySelector(s), S = F.scene("claim"), { dur: DUR, start: T0, at: bt } = S, { mix, clamp, smooth, hop } = F, tl = gsap.timeline({ paused: true });
+      const LS = -0.045, block = (sel, lines) => {                /* one statement of two lines: size, letters, and where its full stop sits */
+        const el = $(sel + " .txt"), fs = Math.min(...lines.map((l) => F.fit(l, 1500, 400, LS))), top = 540 - fs * 0.96, sp = el.querySelectorAll("[data-line]"); el.style.fontSize = fs + "px"; el.style.top = top + "px"; lines.forEach((l, i) => (sp[i].textContent = l));
+        const ch = F.split(el), n = lines[0].length, box = F.boxes(ch), r = 0.115 * fs; return { ch, n, xs: box.map((b) => 110 + b.c), stop: { x: 110 + box[box.length - 1].r + 0.08 * fs + r, y: top + fs * (0.96 + 0.838) - r, r } };
+      };
+      const A = block("#cl-a", window.REEL.text.claim[0]), B = block("#cl-b", window.REEL.text.claim[1]), pop = F.spring(0.55, 11), wall = F.spring(0.6, 12);
+      const SLAM = { x: 960, y: 540, r: 46 }, L1 = bt(1), UP = bt(3), HIT = bt(4), L2 = bt(5), GO = bt(6.6), FLOOD = bt(7.5), floor = { x: 1250, y: 1030, r: 50 }, mid = { x: 1180, y: 540, r: 56 };
+      const path = (t) => t < L1 ? hop(clamp(t / L1), SLAM, A.stop, 260) : t < UP ? A.stop : t < HIT ? hop((t - UP) / (HIT - UP), A.stop, floor, 420) : t < L2 ? hop((t - HIT) / (L2 - HIT), floor, B.stop, 380) : t < GO ? B.stop : t < FLOOD ? hop((t - GO) / (FLOOD - GO), B.stop, mid, 330) : { ...mid, r: mix(56, 2300, F.in((t - FLOOD) / (DUR - 0.03 - FLOOD), 2.2)) };
+      const draw = F.dot($("#cl-dot"), path, [[0, 0.5], [L1, 0.5], [UP, -0.4], [HIT, 0.6], [L2, 0.5], [GO, -0.4], [FLOOD, 0.4]]), g = $("#cl-field").getContext("2d"), waves = [[0, 960, 540, 1], [L1, A.stop.x, A.stop.y, 0.9], [bt(2), A.stop.x, A.stop.y, 0.7], [UP, A.stop.x, A.stop.y, 0.7]], base = F.rgb("--glow"), glow = F.rgb("--dot");
+      const letters = (o, t, inAt, hit, out) => o.ch.forEach((c, i) => {      /* rise from behind the line's edge, jump when the dot lands, drop away */
+        const k = i < o.n ? i : i - o.n + 2, s = (t - inAt - k * 0.026) / 0.75, e = s <= 0 ? 0 : pop(clamp(s)), w = t - hit - Math.abs(o.stop.x - o.xs[i]) / 5200, jump = w > 0 ? -9 * Math.exp(-w * 8) * Math.sin(w * 23) : 0, v = t - out - k * 0.012, fall = v > 0 ? v * v * 1500 : 0;
+        c.style.transform = `translateY(${((1 - e) * 116 + jump + fall).toFixed(2)}%) rotate(${((1 - e) * 8 - fall * 0.03).toFixed(3)}deg)`;
+      });
+      F.drive(tl, DUR, (t) => {
+        $("#cl-a").style.clipPath = t < 0.5 ? `circle(${(46 + 1120 * F.in(clamp(t / 0.3), 1.4)).toFixed(1)}px at 960px 540px)` : "none";
+        F.field(g, t, waves, { base, glow, quiet: 0.5, strength: 0.4 });
+        const a = F.shake(t, 14, 0.35), b = F.shake(t - HIT, 15, 0.35); $("#cl-a .cam").style.transform = `translate(${a[0].toFixed(2)}px,${a[1].toFixed(2)}px) scale(${(1 + 0.06 * smooth(t / HIT)).toFixed(5)})`; $("#cl-b .cam").style.transform = `translate(${b[0].toFixed(2)}px,${b[1].toFixed(2)}px) scale(${(1 + 0.05 * smooth((t - HIT) / (DUR - HIT))).toFixed(5)})`;
+        const up = t < HIT - 0.02 ? 0 : wall(clamp((t - HIT + 0.02) / 0.6)); $("#cl-b").style.transform = `translateY(${((1 - up) * 1080).toFixed(2)}px)`; $("#cl-b").style.opacity = up > 0 ? 1 : 0;
+        letters(A, t, 0.06, L1, UP + 0.12); letters(B, t, HIT + 0.02, L2, DUR + 1);
+        const p = draw(t), z = t < HIT ? 1 + 0.06 * smooth(t / HIT) : 1 + 0.05 * smooth((t - HIT) / (DUR - HIT)), hold = (t >= L1 && t < UP) || (t >= L2 && t < GO) ? 1 : 0; if (hold) $("#cl-dot").style.transform = $("#cl-dot").style.transform.replace(/^translate\([^)]*\)/, `translate(${(700 + (p.x - 700) * z).toFixed(2)}px,${(540 + (p.y - 540) * z).toFixed(2)}px)`);
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines["claim"] = F.shutter(tl, DUR, T0);
+    });
+  </script>
+</template>

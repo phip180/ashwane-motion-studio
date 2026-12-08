@@ -1,0 +1,32 @@
+<!-- Studio component: ground-flip (HyperFrames transition overlay). Switches the film between its two grounds (paper ↔ stage):
+     a full-frame panel in the NEW ground colour rises over the old scene, the cut happens underneath at the midpoint, then the panel
+     leaves through the top revealing the new scene. A thin accent line rides the moving edge. Transform-only (no clip-path, no blur).
+     Mount it on an overlay track centred on the cut: data-start = cut − duration/2.
+     Variables: color (the new ground), edge (accent line colour, "" = none), dir ("up" | "down"). Default length 0.6 s. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #gf-panel { position: absolute; left: 0; right: 0; top: -1vh; height: 102vh; background: #0b0e14; }
+    .gf-edge { position: absolute; left: 0; right: 0; height: 0.45vmin; background: #1687d9; }
+    #gf-e1 { top: 0; }
+    #gf-e2 { bottom: 0; }
+  </style>
+  <div id="root" data-composition-id="flip" data-width="1920" data-height="1080" data-layout-allow-overflow
+       data-composition-variables='[{"id":"color","type":"color","label":"New ground","default":"#0b0e14"},{"id":"edge","type":"color","label":"Edge line","default":"#1687d9"},{"id":"dir","type":"enum","label":"Direction","default":"up","options":[{"value":"up","label":"Up"},{"value":"down","label":"Down"}]}]'>
+    <div id="gf-wrap" class="clip" data-start="0" data-duration="0.6" data-layout-allow-overflow>
+      <div id="gf-panel"><div class="gf-edge" id="gf-e1"></div><div class="gf-edge" id="gf-e2"></div></div>
+    </div>
+  </div>
+  <script>
+    const gfv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const gfEl = (id) => document.getElementById(id);
+    if (gfv.color) gfEl("gf-panel").style.background = String(gfv.color);
+    if (gfv.edge !== undefined) { const c = String(gfv.edge); gfEl("gf-e1").style.background = c; gfEl("gf-e2").style.background = c; if (!c) { gfEl("gf-e1").style.display = "none"; gfEl("gf-e2").style.display = "none"; } }
+    const gfUp = gfv.dir !== "down", s = gfUp ? 1 : -1;
+    const tl = gsap.timeline({ paused: true });
+    // in: from below (up) or above (down) to cover; out: continue the same way to uncover
+    tl.fromTo("#gf-panel", { yPercent: 104 * s }, { yPercent: 0, duration: 0.3, ease: "power3.in" }, 0)
+      .to("#gf-panel", { yPercent: -104 * s, duration: 0.3, ease: "power3.out" }, 0.3);
+    window.__timelines["flip"] = tl;
+  </script>
+</template>

@@ -1,0 +1,58 @@
+<template>
+  <!-- At least 6 beats, better 10. The dot hits, throws up the closing line and lands as its full stop, as it did in the first second. Then the line is held; only the dot field and small skips on every second beat keep it alive. Words: REEL.text.end and REEL.text.by. -->
+  <link rel="stylesheet" href="assets/brand/film.css" />
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--navy); font-family: "Figtree", sans-serif; }
+    #en-field { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #en-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 500px; }
+    #en-one, #en-two { position: absolute; left: 0; white-space: nowrap; color: var(--white); }
+    #en-one { top: 268px; font-weight: 900; font-size: 214px; line-height: 1; letter-spacing: -0.028em; }
+    #en-two { top: 482px; font-family: "Noto Serif Display", serif; font-style: italic; font-weight: 500; font-size: 232px; line-height: 1.02; letter-spacing: -0.02em; }
+    #en-one [data-line] { display: block; overflow: hidden; height: 1.28em; line-height: 1em; padding: 0 0.05em; margin: 0 -0.05em; }
+    #en-two [data-line] { display: block; overflow: hidden; height: 1.3em; line-height: 1.02em; padding: 0 0.12em; margin: 0 -0.12em; }
+    .ch { display: inline-block; }
+    #en-by { position: absolute; left: 0; width: 1920px; top: 892px; height: 60px; overflow: hidden; text-align: center; color: var(--soft); font-weight: 600; font-size: 40px; line-height: 56px; }
+    #en-by b { display: inline-block; font-weight: 600; }
+    #en-dot { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; background: var(--dot); }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+    <canvas id="en-field" width="1920" height="1080"></canvas>
+    <div id="en-cam" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="en-one" data-layout-allow-overlap data-layout-allow-occlusion><span data-line></span></div>
+      <div id="en-two" data-layout-allow-overlap data-layout-allow-occlusion><span data-line></span></div>
+      <div id="en-by"><b></b></div>
+      <div id="en-dot"></div>
+    </div>
+  </div>
+  <script>
+    Promise.all([document.fonts.load(`900 100px "${window.REEL.font}"`, window.REEL.text.end[0]), document.fonts.load('italic 500 100px "Noto Serif Display"', window.REEL.text.end[1])]).then(() => {
+      const F = window.Film, $ = (s) => document.querySelector(s), S = F.scene("end"), T0 = S.start, DUR = S.dur, bt = S.at, [L1, L2] = window.REEL.text.end, { mix, clamp, smooth, hop } = F, tl = gsap.timeline({ paused: true });
+      const one = $("#en-one"), two = $("#en-two"), FS1 = F.fit(L1, 1500, 214, -0.028), FS2 = F.fit(L2, 1500, 232, -0.02, 500, "Noto Serif Display", "italic");
+      one.style.fontSize = FS1 + "px"; two.style.fontSize = FS2 + "px"; one.style.top = 268 + (214 - FS1) * 0.8 + "px"; one.querySelector("[data-line]").textContent = L1; two.querySelector("[data-line]").textContent = L2; $("#en-by b").textContent = window.REEL.text.by;
+      const A = F.split(one), B = F.split(two), bA = F.boxes(A), bB = F.boxes(B), wA = bA[bA.length - 1].r, wB = bB[bB.length - 1].r, lA = Math.round((1920 - wA) / 2), lB = Math.round((1920 - wB - 92) / 2);
+      one.style.left = lA + "px"; two.style.left = lB + "px";
+      const HIT = bt(0), HOP = bt(1), STOP = bt(2), R = 33, stop = { x: lB + wB + 26 + R, y: 482 + 0.8966 * FS2 - R, r: R }, mid = { x: 960, y: 540, r: 46 }, low = { x: 960, y: 452 - 40, r: 40 };
+      const SKIP = [[bt(4), 92], [bt(6), 70], [bt(8), 50]].filter(([a]) => a < DUR - 0.5);
+      const path = (t) => {
+        if (t < HIT) return mid;
+        if (t < HOP) return hop((t - HIT) / (HOP - HIT), mid, { x: lA + wA * 0.5, y: 250, r: 40 }, 250);
+        if (t < STOP) return hop((t - HOP) / (STOP - HOP), { x: lA + wA * 0.5, y: 250, r: 40 }, stop, 210);
+        for (const [a, d, h] of [[STOP, 0.3, 78], [STOP + 0.3, 0.2, 26]]) if (t < a + d) { const u = (t - a) / d; return { ...stop, y: stop.y - 4 * h * u * (1 - u) }; }
+        for (const [a, h] of SKIP) if (t > a - 0.36 && t < a) { const u = (t - a + 0.36) / 0.36; return { ...stop, y: stop.y - 4 * h * u * (1 - u) }; }   // small skips while the line is held: each landing sends a ring through field and letters
+        return stop;
+      };
+      const draw = F.dot($("#en-dot"), path, [[HIT, 0.55], [HOP, 0.4], [STOP, 0.6], [STOP + 0.3, 0.3], [STOP + 0.5, 0.14], ...SKIP.map(([a, h]) => [a, h / 260])]), pop = F.spring(0.55, 10), g = $("#en-field").getContext("2d");
+      const waves = [[HIT, 960, 540, 1], [STOP, stop.x, stop.y, 1], ...SKIP.map(([a], i) => [a, stop.x, stop.y, [0.95, 0.8, 0.62][i]])];
+      const xa = bA.map((b) => lA + b.c), xb = bB.map((b) => lB + b.c), ring = (t, x, y) => { let k = 0; for (const [a, cx, cy, amp] of waves.slice(2)) if (t > a) k += amp * Math.exp(-(((Math.hypot(x - cx, y - cy) - (t - a) * 1500) / 170) ** 2)) * Math.exp(-(t - a) * 0.6); return k; };
+      F.drive(tl, DUR, (t) => {
+        F.field(g, t, waves, { from: HIT });
+        const a = F.shake(t - HIT, 13, 0.35), b = F.shake(t - STOP, 9, 0.3); $("#en-cam").style.transform = `translate(${(a[0] + b[0]).toFixed(2)}px,${(a[1] + b[1]).toFixed(2)}px) scale(${(1 + 0.022 * smooth(t / DUR)).toFixed(5)})`;
+        A.forEach((c, i) => { const s = t - HIT - 0.01 - Math.abs(xa[i] - 960) / 5200, e = s <= 0 ? 0 : pop(s / 0.8), k = t - HOP - Math.abs(xa[i] - 960) / 4600, j = k > 0 ? 30 * Math.exp(-k * 9) * Math.sin(k * 24) : 0; c.style.transform = `translateY(${((1 - e) * 290 + j - 16 * ring(t, xa[i], 400)).toFixed(2)}px) rotate(${((1 - e) * (xa[i] < 960 ? -12 : 12)).toFixed(3)}deg)`; });
+        B.forEach((c, i) => { const s = t - HOP - 0.02 - i * 0.034, e = F.out(s / 0.75, 4), k = t - STOP - (stop.x - xb[i]) / 5200, j = k > 0 ? -22 * Math.exp(-k * 8) * Math.sin(k * 22) : 0; c.style.transform = `translateY(${((1 - e) * 330 + j - 18 * ring(t, xb[i], 610)).toFixed(2)}px) rotate(${((1 - e) * 10).toFixed(3)}deg)`; });
+        const by = F.out((t - bt(3.2)) / 0.7, 4); $("#en-by b").style.transform = `translateY(${((1 - by) * 64).toFixed(2)}px)`; $("#en-by b").style.opacity = by > 0 ? 1 : 0;
+        draw(t);
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines["end"] = F.shutter(tl, DUR, T0);
+    });
+  </script>
+</template>

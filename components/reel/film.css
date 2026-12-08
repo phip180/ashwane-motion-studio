@@ -1,0 +1,4 @@
+/* Reel kit colours and type. Change these to the product's own. Rule: --dot is used by the dot and by nothing else. */
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-style: normal; src: url("../fonts/figtree-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Noto Serif Display"; font-weight: 500; font-style: italic; src: url("../fonts/NotoSerifDisplay-MediumItalic.ttf") format("truetype"); }
+:root { --blue: #0030a8; --glow: #3468ff; --navy: #061547; --paper: #f6f8fc; --dot: #ffcf1a; --white: #ffffff; --soft: #c5d2f5; }

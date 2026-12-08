@@ -1,0 +1,61 @@
+<template>
+  <!-- Four words, one beat each: the only hard cuts in the film. Starts 0.1 beat early. The dot-coloured flood of the scene before shrinks into the first full stop; the last word is swallowed by the dot. Words: REEL.text.words (exactly four). -->
+  <link rel="stylesheet" href="assets/brand/film.css" />
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--dot); font-family: "Figtree", sans-serif; }
+    .wd { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+    .wd > div { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+    .wd p { position: absolute; left: 0; top: 0; font-weight: 900; white-space: nowrap; line-height: 1; letter-spacing: -0.045em; transform-origin: 50% 50%; }
+    .ch { display: inline-block; transform-origin: 50% 79.8%; }
+    #wd-dot { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; background: var(--dot); }
+    #wd-ring { position: absolute; inset: 0; background: var(--dot); }
+  </style>
+  <div id="root" data-composition-id="words" data-width="1920" data-height="1080">
+    <div class="wd" id="wd-1" style="background: var(--dot); color: var(--navy)"><div data-layout-allow-overflow><p data-line></p></div></div>
+    <div class="wd" id="wd-2" style="background: var(--blue); color: var(--white)"><div data-layout-allow-overflow data-layout-allow-overlap></div></div>
+    <div class="wd" id="wd-3" style="background: var(--paper); color: var(--blue)"><div data-layout-allow-overflow><p data-line></p></div></div>
+    <div class="wd" id="wd-4" style="background: var(--navy); color: var(--white)"><div data-layout-allow-overflow><p data-line></p></div></div>
+    <div id="wd-ring"></div><div id="wd-dot"></div>
+  </div>
+  <script>
+    document.fonts.load(`900 100px "${window.REEL.font}"`, window.REEL.text.words.join("")).then(() => {
+      const F = window.Film, $ = (s) => document.querySelector(s), W = window.REEL.text.words, S = F.scene("words"), T0 = S.start, DUR = S.dur, bt = S.at, { mix, clamp, smooth, rnd } = F, tl = gsap.timeline({ paused: true });
+      const CUT = [0, bt(1) - 0.033, bt(2) - 0.033, bt(3) - 0.033, DUR + 1], HIT = [bt(0), bt(1), bt(2), bt(3)], pop = F.spring(0.5, 11), soft = F.spring(0.62, 10);
+      /* every word fills the width; its full stop is the dot */
+      const fit = (text, width, dot) => { const fs = Math.min(560, (100 * width) / (F.width(text, 100, -0.045) + (dot ? 25 : 0))), w = F.width(text, fs, -0.045), r = dot ? 0.108 * fs : 0, total = w + (dot ? 0.06 * fs + 2 * r : 0), left = (1920 - total) / 2 + 0.02 * fs; return { fs, w, left, top: 540 - 0.448 * fs, r, stop: { x: left + w + 0.06 * fs + r, y: 540 + 0.35 * fs - r, r } }; };
+      const A = fit(W[0], 1760, false), B = fit(W[1], 1720, true), C = fit(W[2], 1640, true), D = fit(W[3], 1740, true), set = (p, f) => Object.assign(p.style, { fontSize: f.fs + "px", left: f.left + "px", top: f.top + "px" });
+      const TALL = Math.min(3.1, 1010 / (0.7 * A.fs)), REST = Math.min(1.75, 740 / (0.7 * A.fs));   // short words are already tall: never past the frame
+      const p1 = $("#wd-1 p"), p3 = $("#wd-3 p"), p4 = $("#wd-4 p"); p1.textContent = W[0]; p3.textContent = W[2]; p4.textContent = W[3]; set(p1, A); set(p3, C); set(p4, D);
+      const letters = (w) => { const p = w; const t = p.textContent; p.textContent = ""; return [...t].map((c) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; p.appendChild(s); return s; }); }, L1 = letters(p1), L3 = letters(p3), L4 = letters(p4);
+      /* the second word is cut in four strips */
+      const host = $("#wd-2 > div"), strips = [0, 1, 2, 3].map((i) => { const p = document.createElement("p"); p.textContent = W[1]; set(p, B); const a = 10 + i * 19.6, b = 10 + (i + 1) * 19.6; p.style.clipPath = `inset(${i ? a : -20}% -20% ${i < 3 ? 100 - b : -20}% -20%)`; host.appendChild(p); return p; });
+      const c4 = F.boxes(L4).map((b) => D.left + b.c), EAT = bt(3.42), END = DUR - 0.01;
+      const dotPath = (t) => {
+        if (t < CUT[2]) return B.stop; if (t < CUT[3]) return C.stop;
+        if (t < EAT) return D.stop; const u = clamp((t - EAT) / (END - EAT)), e = F.inOut(u * 0.5 + (u > 0.5 ? (u - 0.5) * 1 : 0)); return { x: mix(D.stop.x, 960, F.in(u, 1.6)), y: mix(D.stop.y, 540, F.in(u, 1.6)) - 4 * 120 * u * (1 - u), r: mix(D.r, 46, smooth(u)) + 34 * Math.sin(Math.PI * clamp((u - 0.55) / 0.45)) };
+      };
+      const draw = F.dot($("#wd-dot"), dotPath, [[HIT[1] + 0.1, 0.4], [HIT[2], 0.4], [HIT[3] + 0.06, 0.4]]);
+      F.drive(tl, DUR, (t) => {
+        for (let i = 0; i < 4; i++) $(`#wd-${i + 1}`).style.display = t >= CUT[i] && t < CUT[i + 1] ? "block" : "none";
+        const q = (i) => t - HIT[i], cam = (i, s, x = 0, y = 0, r = 0) => { $(`#wd-${i + 1} > div`).style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)}) rotate(${r.toFixed(3)}deg)`; };
+        if (t < CUT[1]) {                                         // word 1: tall letters slam from above and below, then stand down on the half beat
+          const u = q(0), k = F.shake(u, 14, 0.3), low = soft(clamp((u - 0.22) / 0.4)); cam(0, 1 + 0.05 * smooth(u / 0.5), k[0], k[1], k[2]);
+          L1.forEach((c, i) => { const e = F.out((t - i * 0.012) / 0.26, 4), up = i % 2 ? 1 : -1; c.style.transform = `translateY(${((1 - e) * up * 1250).toFixed(1)}px) scaleY(${mix(TALL, REST, u > 0.22 ? low : 0).toFixed(4)})`; c.style.transformOrigin = "50% 44.8%"; });
+        } else if (t < CUT[2]) {                                  // word 2: four strips from both sides, jolt on the half beat
+          const u = q(1), k = F.shake(u - 0.08, 10, 0.25); cam(1, 1 + 0.06 * smooth(u / 0.5), k[0], k[1], 0);
+          strips.forEach((p, i) => { const s = i % 2 ? 1 : -1, e = F.out((t - CUT[1] - i * 0.018) / 0.28, 4.5), j = u > 0.25 ? Math.exp(-(u - 0.25) * 10) * Math.cos((u - 0.25) * 26) : 0; p.style.transform = `translateX(${((1 - e) * s * 2100 + j * s * 64).toFixed(1)}px)`; });
+        } else if (t < CUT[3]) {                                  // word 3: falls towards the page from the camera, letters settle one by one
+          const u = q(2), e = F.out((t - CUT[2]) / 0.3, 3.4), k = F.shake(u - 0.05, 16, 0.3), kick = u > 0.26 ? Math.exp(-(u - 0.26) * 9) * Math.sin((u - 0.26) * 24) : 0; cam(2, mix(4.2, 1, e) * (1 - 0.04 * smooth(u / 0.5)), k[0], k[1], mix(-16, 0, e) + kick * 1.5);
+          L3.forEach((c, i) => { c.style.transform = `translateY(${(kick * (i % 2 ? 60 : -60)).toFixed(1)}px)`; });
+        } else {                                                  // word 4: cascades in, then the dot swallows it letter by letter
+          const u = q(3); cam(3, 1 + 0.03 * smooth(u / 0.4));
+          const d = dotPath(t); L4.forEach((c, i) => { const e = pop(clamp((t - CUT[3] - i * 0.018) / 0.5)), far = Math.abs(D.stop.x - c4[i]) / 1800, s = F.in((t - EAT - far * 0.07) / 0.16, 2); c.style.transform = `translate(${((d.x - c4[i]) * s + (1 - e) * 500).toFixed(1)}px,${((1 - e) * -900 + (d.y - 540) * s).toFixed(1)}px) rotate(${((1 - e) * 60 + s * 120).toFixed(2)}deg) scale(${Math.max(0, 1 - s).toFixed(4)})`; c.style.transformOrigin = "50% 44.8%"; });
+        }
+        const r = F.out((t - CUT[1]) / 0.2, 3); $("#wd-ring").style.clipPath = t >= CUT[1] && t < CUT[2] ? `circle(${mix(2000, B.r, r).toFixed(1)}px at ${B.stop.x}px ${B.stop.y}px)` : "circle(0px at 0 0)";   // the flood shrinks into the full stop
+        const u3 = clamp((t - CUT[2]) / 0.3); $("#wd-dot").style.opacity = t >= CUT[1] + 0.19 ? 1 : 0; draw(t);
+        if (t >= CUT[2] && t < CUT[3]) { const e = F.out(u3, 3.4), z = mix(4.2, 1, e); $("#wd-dot").style.transform = `translate(${(960 + (C.stop.x - 960) * z).toFixed(1)}px,${(540 + (C.stop.y - 540) * z).toFixed(1)}px) scale(${((C.r / 50) * z).toFixed(4)})`; }
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines["words"] = F.shutter(tl, DUR, T0);
+    });
+  </script>
+</template>

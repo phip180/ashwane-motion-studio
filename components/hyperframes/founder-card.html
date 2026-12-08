@@ -1,0 +1,55 @@
+<!-- Studio component: founder-card v2 (HyperFrames scene, rewritten 2026-12-01 to the References principles).
+     Portrait in a tall card on the right; on the left margin exactly three text elements: kicker (role), name (big), one serif line.
+     Photo: assets/media/<file> imported with tools/import-media.sh. If the photo's colours fight the palette (e.g. a pink wall), give it a
+     tested treatment in the production copy: `hyperframes media-treatment --selector "#fc-photo" --preset mono-clean` (never CSS filters).
+     Variables: photo, name, role, line, theme ("light" paper | "stage" dark). Default length 4.033 s (8 beats at 119 BPM).
+     Landscape: photo right, text left on the 8vw margin. Portrait/square: stacked. No exit — the next cut or a ground-flip covers it. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #f6f4ef; overflow: hidden; font-family: var(--font-display); }
+    #fc-wrap { position: absolute; top: 0; bottom: 0; left: var(--safe-l); right: var(--safe-r); display: flex; align-items: center; justify-content: space-between; gap: 6vw; }
+    #fc-text { flex: 1 1 auto; min-width: 0; max-width: 50vw; }
+    #fc-role { font: 700 var(--t-label)/1 var(--font-display); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+    #fc-name { font: 800 calc(var(--t-h1) * 1.25)/0.95 var(--font-display); letter-spacing: var(--tracking-tight); margin: 3vmin 0 3.4vmin; }
+    #fc-line { font: italic 400 var(--t-h2)/1.15 var(--font-serif); max-width: 46vw; }
+    #fc-card { flex: 0 0 auto; height: 74vh; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: #e9e5dc;
+               box-shadow: 0 0 0 0.12vmin rgba(10, 20, 36, 0.08), 0 3vmin 8vmin rgba(10, 20, 36, 0.18); }
+    #fc-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+    @media (max-aspect-ratio: 1/1) {
+      #fc-wrap { flex-direction: column-reverse; justify-content: center; gap: 3vmin; top: 15.5vh; bottom: var(--safe-b); }
+      #fc-card { height: 28vh; width: auto; align-self: flex-start; }
+      #fc-name { font-size: var(--t-h1); }
+      #fc-text { flex: 0 0 auto; width: 100%; max-width: none; }
+    }
+  </style>
+  <div id="root" data-composition-id="founder" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"photo","type":"string","label":"Photo","default":"assets/media/portrait-placeholder.svg"},{"id":"name","type":"string","label":"Name","default":"Full Name"},{"id":"role","type":"string","label":"Kicker (role)","default":"Role · Company"},{"id":"line","type":"string","label":"Serif line","default":"One line about the person."},{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Paper"},{"value":"stage","label":"Stage (dark)"}]}]'>
+    <div id="fc-wrap" class="clip" data-start="0" data-duration="4.033">
+      <div id="fc-text">
+        <div id="fc-role" data-var-text="role">Role · Company</div>
+        <div id="fc-name" data-var-text="name">Full Name</div>
+        <div id="fc-line" data-var-text="line">One line about the person.</div>
+      </div>
+      <div id="fc-card"><img id="fc-photo" src="assets/media/portrait-placeholder.svg" data-var-src="photo" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    const fcv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const fcEl = (id) => document.getElementById(id);
+    const fcCss = getComputedStyle(document.documentElement), fcTok = (n, d) => fcCss.getPropertyValue(n).trim() || d;
+    const fcStage = fcv.theme === "stage";
+    fcEl("root").style.background = fcStage ? fcTok("--stage", "#0b0e14") : fcTok("--brand-cream", "#f6f4ef");
+    fcEl("fc-name").style.color = fcStage ? "#ffffff" : fcTok("--brand-ink", "#0a1424");
+    fcEl("fc-line").style.color = fcStage ? "#c9d6e6" : fcTok("--brand-graphite", "#384b5b");
+    fcEl("fc-role").style.color = fcStage ? "#6cb8f0" : fcTok("--brand-blue-deep", "#0f6aa8");
+    const tl = gsap.timeline({ paused: true });
+    // card reveals bottom-up (clip) while rising; photo slow push for the whole hold
+    tl.fromTo("#fc-card", { y: "5vh", clipPath: "inset(52% 0% 0% 0% round 2.2vmin)" }, { y: 0, clipPath: "inset(0% 0% 0% 0% round 2.2vmin)", duration: 0.8, ease: "expo.out" }, 0)
+      .fromTo("#fc-photo", { scale: 1.14 }, { scale: 1.02, duration: 4.0, ease: "power1.out" }, 0)
+      .fromTo("#fc-role", { opacity: 0, y: "1.6vmin", filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power3.out" }, 0.06)
+      .fromTo("#fc-name", { opacity: 0, y: "3vmin", filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.14)
+      .fromTo("#fc-line", { opacity: 0, y: "2.4vmin", filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0.42)
+      .fromTo("#fc-text", { x: 0 }, { x: "1.2vw", duration: 3.4, ease: "none" }, 0.6);
+    window.__timelines["founder"] = tl;
+  </script>
+</template>

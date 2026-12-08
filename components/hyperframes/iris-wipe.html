@@ -1,0 +1,28 @@
+<!-- Studio component: iris-wipe (HyperFrames overlay transition, transparent). A colour disc irises OPEN over the outgoing scene,
+     covers the frame at the cut, then a hole irises open from the centre to reveal the incoming scene.
+     Mount on an overlay lane so its midpoint (duration / 2) sits exactly on the cut. Variables: color, x, y (iris centre, %).
+     Default length 0.6 s. Render-safe: clip-path + a registered length property on one static element. -->
+<template>
+  <style>
+    @property --iw-hole { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
+    #root { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #iw-disc { position: absolute; inset: 0; --iw-hole: 0%;
+               -webkit-mask: radial-gradient(circle at var(--iw-x, 50%) var(--iw-y, 50%), transparent var(--iw-hole), #000 calc(var(--iw-hole) + 0.5px));
+                       mask: radial-gradient(circle at var(--iw-x, 50%) var(--iw-y, 50%), transparent var(--iw-hole), #000 calc(var(--iw-hole) + 0.5px)); }
+  </style>
+  <div id="root" data-composition-id="iris" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"color","type":"color","label":"Colour","default":"#1687d9"},{"id":"x","type":"number","label":"Centre x %","default":50},{"id":"y","type":"number","label":"Centre y %","default":50}]'>
+    <div id="iw-disc" class="clip" data-start="0" data-duration="0.6" data-layout-ignore></div>
+  </div>
+  <script>
+    const iv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const disc = document.getElementById("iw-disc"), x = (iv.x ?? 50) + "%", y = (iv.y ?? 50) + "%";
+    disc.style.background = iv.color || "#1687d9";
+    disc.style.setProperty("--iw-x", x); disc.style.setProperty("--iw-y", y);
+    const d = 0.6;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(disc, { clipPath: `circle(0% at ${x} ${y})` }, { clipPath: `circle(80% at ${x} ${y})`, duration: d / 2, ease: "power3.in" }, 0)
+      .fromTo(disc, { "--iw-hole": "0%" }, { "--iw-hole": "120%", duration: d / 2, ease: "power3.out" }, d / 2);
+    window.__timelines["iris"] = tl;
+  </script>
+</template>

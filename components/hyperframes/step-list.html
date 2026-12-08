@@ -1,0 +1,59 @@
+<!-- Studio component: step-list (HyperFrames scene). A section headline on the left margin and up to 4 numbered rows on the right,
+     landing one per `step` with a hairline drawing under each. One idea (a process), calm. Technique from a calm editorial launch film's dark
+     "Have property to sell or rent out?" panel (headline left, step rows right, one per ~0.5 s) — techniques only.
+     Variables: title (Inter 800), steps = "01|Label;02|Label;…" (1–4), step (seconds between rows), theme ("stage" | "light").
+     Default length 3.025 s (6 beats at 119 BPM). Render-safe: 4 rows live in the markup; the script only sets textContent/style. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0e14; overflow: hidden; font-family: var(--font-display); }
+    #sl-haze { position: absolute; inset: 0; background: radial-gradient(55vw 60vh at 70% 50%, rgba(22, 135, 217, 0.14), transparent 70%); }
+    #sl-title { position: absolute; left: var(--safe-l); width: 34vw; top: 50%; translate: 0 -50%; font: 800 calc(var(--t-h1) * 1.35)/0.95 var(--font-display); letter-spacing: var(--tracking-tight); }
+    #sl-rows { position: absolute; left: 50vw; right: var(--safe-r); top: 50%; translate: 0 -50%; }
+    .sl-row { position: relative; display: flex; align-items: baseline; gap: 3vw; padding: 3.2vmin 0; }
+    .sl-num { flex: 0 0 auto; font: 700 var(--t-label)/1 var(--font-mono); letter-spacing: 0.06em; }
+    .sl-lab { font: 700 var(--t-h2)/1.05 var(--font-display); letter-spacing: -0.02em; }
+    .sl-line { position: absolute; left: 0; right: 0; bottom: 0; height: 0.14vmin; transform-origin: left center; }
+  </style>
+  <div id="root" data-composition-id="steps" data-width="1920" data-height="1080"
+       data-composition-variables='[{"id":"title","type":"string","label":"Title","default":"How I work."},{"id":"steps","type":"string","label":"Rows num|label;… (1–4)","default":"01|Understand the business;02|Design &amp; build;03|Launch &amp; support"},{"id":"step","type":"number","label":"Seconds between rows","default":0.504},{"id":"theme","type":"enum","label":"Theme","default":"stage","options":[{"value":"stage","label":"Stage (dark)"},{"value":"light","label":"Paper"}]}]'>
+    <div id="sl-haze"></div>
+    <div id="sl-wrap" class="clip" data-start="0" data-duration="3.025">
+      <div id="sl-title" data-var-text="title">How I work.</div>
+      <div id="sl-rows">
+        <div class="sl-row" id="sl-r1"><span class="sl-num" id="sl-n1">01</span><span class="sl-lab" id="sl-l1">Understand the business</span><i class="sl-line" id="sl-h1"></i></div>
+        <div class="sl-row" id="sl-r2"><span class="sl-num" id="sl-n2">02</span><span class="sl-lab" id="sl-l2">Design &amp; build</span><i class="sl-line" id="sl-h2"></i></div>
+        <div class="sl-row" id="sl-r3"><span class="sl-num" id="sl-n3">03</span><span class="sl-lab" id="sl-l3">Launch &amp; support</span><i class="sl-line" id="sl-h3"></i></div>
+        <div class="sl-row" id="sl-r4"><span class="sl-num" id="sl-n4">04</span><span class="sl-lab" id="sl-l4"></span><i class="sl-line" id="sl-h4"></i></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const slv = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+    const slEl = (id) => document.getElementById(id);
+    const slCss = getComputedStyle(document.documentElement), slTok = (n, d) => slCss.getPropertyValue(n).trim() || d;
+    const slLight = slv.theme === "light";
+    slEl("root").style.background = slLight ? slTok("--brand-cream", "#f6f4ef") : slTok("--stage", "#0b0e14");
+    if (slLight) slEl("sl-haze").style.display = "none";
+    const ink = slLight ? slTok("--brand-ink", "#0a1424") : "#ffffff";
+    slEl("sl-title").style.color = ink;
+    const rows = String(slv.steps || "01|Understand the business;02|Design & build;03|Launch & support").split(";").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+    for (let i = 1; i <= 4; i++) {
+      if (i > rows.length) { slEl("sl-r" + i).style.display = "none"; continue; }
+      const [n, l] = rows[i - 1].split("|");
+      slEl("sl-n" + i).textContent = n || String(i).padStart(2, "0");
+      slEl("sl-l" + i).textContent = l || "";
+      slEl("sl-n" + i).style.color = slLight ? slTok("--brand-blue-deep", "#0f6aa8") : "#6cb8f0";
+      slEl("sl-l" + i).style.color = ink;
+      slEl("sl-h" + i).style.background = slLight ? "rgba(10,20,36,0.18)" : "rgba(201,214,230,0.22)";
+    }
+    const step = slv.step ? +slv.step : 0.504;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#sl-title", { opacity: 0, y: "3vmin", filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0);
+    rows.forEach((_, i) => {
+      const t = 0.3 + i * step, k = i + 1;
+      tl.fromTo("#sl-h" + k, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, t)
+        .fromTo(["#sl-n" + k, "#sl-l" + k], { opacity: 0, x: "3vw", filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out", stagger: 0.05 }, t + 0.05);
+    });
+    window.__timelines["steps"] = tl;
+  </script>
+</template>
