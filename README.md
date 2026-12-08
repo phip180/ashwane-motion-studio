@@ -1,6 +1,6 @@
 # Motion Studio
 
-A video-production studio for coding agents (Claude Code and Codex). One director skill routes a request ("make a 20-second launch reel for my app") to the right workflow, engine and specialist, then walks it through brief → style frame → preview → final → QA. Videos are HTML scenes rendered with [HyperFrames](https://hyperframes.heygen.com).
+A video-production studio for coding agents (Claude Code and Codex). One director skill routes a request ("make a 20-second launch reel for my app") to the right workflow, engine and specialist, then walks it through brief → reference study (`/watch`) → style frame → preview → final → QA (`/watch` again, on our own render). Videos are HTML scenes rendered with [HyperFrames](https://hyperframes.heygen.com).
 
 Built and used on a CPU-only laptop, so every render path is tuned for that: draft previews, sectioned finals that survive a stop, thermal guards.
 
@@ -19,6 +19,7 @@ Built and used on a CPU-only laptop, so every render path is tuned for that: dra
 ## Requirements
 - Node 22+, `ffmpeg`/`ffprobe`, Python 3 with `numpy`, `git`, the `hyperframes` CLI (`npm i -g hyperframes`).
 - Agent skills: `hyperframes` (+ `hyperframes-cli`, `hyperframes-registry`, `media-use`) are needed; `motion-video-director`, `brag`, `openfilm`, `scroll-craft` and the edit-kit skills are optional specialists — the cards say when each is used.
+- **`/watch` plugin** (Claude Code) for studying reference videos and reviewing renders like an editor: `/plugin marketplace add gAmUssA/watch-skill`, then `/plugin install watch@watch-skill`. Needs `yt-dlp`, `ffmpeg` and (for videos without captions) local whisper.cpp.
 - Optional: Playwright for `tools/capture/` (`npm i playwright` in this folder, or set `PLAYWRIGHT_FROM`).
 
 ## Setup

@@ -28,6 +28,8 @@ for s in motion-studio motion-video-director hyperframes hyperframes-cli hyperfr
   else warn "$s not installed (optional specialist)"; fi
 done
 
+ls "$HOME"/.claude/plugins/cache/*/watch/*/SKILL.md >/dev/null 2>&1 && ok "watch plugin (/watch)" || warn "watch plugin missing: /plugin marketplace add gAmUssA/watch-skill, then /plugin install watch@watch-skill"
+
 echo "Studio files"
 for f in MOTION-STUDIO.md AGENTS.md CLAUDE.md skills/motion-studio/SKILL.md brand/tokens.css templates/hyperframes/index.html templates/BRIEF.md \
          components/hyperframes/kinetic-title.html components/hyperframes/ui-showcase.html components/hyperframes/logo-reveal.html components/hyperframes/lower-third.html; do

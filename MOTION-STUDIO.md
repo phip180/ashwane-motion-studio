@@ -30,6 +30,7 @@ The `motion-studio` skill (`skills/motion-studio/SKILL.md`) routes every request
 | OpenMontage ("Open Motion") | Heavy pipeline: research, narration, localisation, provider footage, long-form | research/narration/long-form briefs |
 | Brag | Product marketing & launch story from a codebase | launch/promo with repo |
 | Scroll Craft | Websites and scroll experiences (web output) | site/page requests; feeds Brag |
+| /watch | Reference study and editor-eye review of our own renders (pacing, cuts/min, hook) | before every style frame; at QA |
 | Herk Edit Kit | Footage & talking-head editing | real footage, transcripts |
 | Remotion | Secondary engine — **blocked** until Node ≥ 24.22.1 | after approved upgrade |
 

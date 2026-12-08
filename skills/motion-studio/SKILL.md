@@ -40,11 +40,11 @@ Asset index: `$MOTION_STUDIO_VAULT/Projects/Motion Studio/Motion Studio.md` (def
 Fill `BRIEF.md` (routing, ≤ 4 skills, engine + why, final-render owner) and get approval before building. If there is a notes vault, record the brief there too (`Projects/Motion Studio/Briefs/`).
 
 ## 5. Activate specialists by phase, one at a time
-Load a specialist skill only when its phase starts; name it in `HANDOFF.md` as **Current owner**. Skill names are the same in Claude Code and Codex: `motion-video-director`, `hyperframes` (+ `hyperframes-cli`, `hyperframes-registry`, `media-use`), `brag`, `openfilm`, `scroll-craft`, Herk `edit-video` / `short-form-edit` / `video-storytelling`. OpenMontage is not a skill: work inside `~/OpenMontage` per its card.
+Load a specialist skill only when its phase starts; name it in `HANDOFF.md` as **Current owner**. `watch` (`/watch`, Claude Code plugin) studies references and reviews renders. Skill names are the same in Claude Code and Codex: `motion-video-director`, `hyperframes` (+ `hyperframes-cli`, `hyperframes-registry`, `media-use`), `brag`, `openfilm`, `scroll-craft`, Herk `edit-video` / `short-form-edit` / `video-storytelling`. OpenMontage is not a skill: work inside `~/OpenMontage` per its card.
 When a specialist's own instructions claim the director/orchestrator role (Miftahul §3, OpenMontage `AGENT_GUIDE.md`), apply them only inside the assigned phase.
 
 ## 6. Gates (person may waive explicitly)
-Brief → style frame/storyboard → range preview (`tools/render.sh check` + `stills`, then `preview`) → final (`tools/render.sh final <name> <v>`) → QA (`standards/qa-privacy.md`) → production record (notes vault, or `PROGRESS.md`).
+Brief → reference study (`/watch`, card `watch.md`) → style frame/storyboard → range preview (`tools/render.sh check` + `stills`, then `preview`) → final (`tools/render.sh final <name> <v>`) → QA (`standards/qa-privacy.md` + `/watch` on the final) → production record (notes vault, or `PROGRESS.md`).
 
 ## 7. Handover between agents (Claude Code ⇄ Codex)
 Before stopping, always update `HANDOFF.md` (owner, done, next step, open questions) and append one line to `LOG.md`. The next agent starts at §1.

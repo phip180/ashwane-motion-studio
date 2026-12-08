@@ -1,6 +1,7 @@
 # Final QA & privacy checklist (copy into LOG.md with ✓/✗ and how each was verified)
 
 **Privacy & truth (blocking)**
+- [ ] Final watched with `/watch` (pacing, hook, story) and compared with the reference report; findings in `LOG.md`.
 - [ ] Every asset traced to an asset manifest; manifest Exclusions respected.
 - [ ] No passwords, keys, tokens, `.env` values, capability URLs, admin/tenant URLs, emails, phone numbers, customer or student records in any frame (step through stills at every scene change + 1 s).
 - [ ] No identifiable children or third-party people without recorded consent.
