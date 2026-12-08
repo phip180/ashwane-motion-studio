@@ -23,6 +23,7 @@ Match the deliverable to one row, open **only** that workflow file, and the card
 | Animated logo / brand reveal | `logo-reveal.md` |
 | Software tutorial / demo (step-by-step, footage or UI) | `tutorial-demo.md` |
 | Social media cut (vertical/square, ≤ 60 s) | `social-video.md` |
+| Doodle / whiteboard explainer (hand-drawn, narrated) | `doodle-explainer.md` |
 | Energy reel cut to music, beat-locked (15–35 s, landscape) | `energy-reel.md` |
 | Experimental motion / visual effects | `experimental-motion.md` |
 | Website or scroll experience (not a video) | card `scroll-craft.md` only |

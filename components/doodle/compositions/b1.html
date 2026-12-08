@@ -1,0 +1,44 @@
+<!-- Doodle scene b1: title + a lightbulb. Times are seconds inside this scene; tools/narrate.py sets the window. -->
+<template>
+  <style>
+    @font-face { font-family: "Caveat"; font-weight: 700; src: url("assets/fonts/Caveat-700-latin.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; background: #faf8f3; }
+    #root svg.board { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+    #root .hand { font-family: "Caveat"; font-weight: 700; }
+    #root .ln { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; }
+  </style>
+  <div id="root" data-composition-id="b1" data-width="1920" data-height="1080">
+    <div id="b1-c" class="clip" data-start="0" data-duration="5" data-track-index="0">
+      <svg class="board" viewBox="0 0 1920 1080" aria-label="Title with a lightbulb">
+        <g class="art">
+          <text id="b1-t" class="hand" x="960" y="330" font-size="150" text-anchor="middle" fill="#22262b">Got an idea?</text>
+          <g id="b1-u" class="ln" stroke="#1f5fbf" style="stroke-width:9"><path d="M 600 380 C 800 360 1120 362 1320 384" /></g>
+          <g id="b1-bulb" class="ln" stroke="#22262b">
+            <path d="M 960 520 C 1060 520 1120 590 1118 668 C 1116 730 1080 760 1050 800 L 870 800 C 840 760 804 730 802 668 C 800 590 860 520 960 520" />
+            <path d="M 880 840 L 1040 840" /><path d="M 896 880 L 1024 880" /><path d="M 930 920 L 990 920" />
+            <path d="M 930 700 C 940 660 980 660 990 700 L 960 790" />
+          </g>
+          <g id="b1-rays" class="ln" stroke="#e0a21b" style="stroke-width:8">
+            <path d="M 740 560 L 690 520" /><path d="M 1180 560 L 1230 520" /><path d="M 700 680 L 640 680" /><path d="M 1220 680 L 1280 680" /><path d="M 960 470 L 960 410" />
+          </g>
+        </g>
+        <g class="pen"><g transform="rotate(35)"><path d="M 0 0 L -9 -24 L 9 -24 Z" fill="#22262b" /><rect x="-15" y="-44" width="30" height="22" rx="3" fill="#3a3f46" /><rect x="-24" y="-250" width="48" height="208" rx="10" fill="#ffffff" stroke="#22262b" stroke-width="4" /><rect x="-24" y="-150" width="48" height="34" fill="#1f5fbf" /><rect x="-26" y="-262" width="52" height="30" rx="8" fill="#22262b" /></g></g>
+      </svg>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var c = document.getElementById("b1-c"), root = c.parentNode, D = parseFloat(c.dataset.duration);
+      var END = 4.0, k = Math.min(1, (D - 0.7) / END), T = function (x) { return x * k; };   // drawing squeezes to fit a short line
+      document.fonts.load('700 80px "Caveat"').then(function () {
+        var tl = gsap.timeline({ paused: true }), ink = Ink(root, tl);
+        ink.write("#b1-t", T(0.4), T(1.2));
+        ink.draw("#b1-u path", T(1.7), T(0.4));
+        ink.draw("#b1-bulb path", T(2.2), T(1.2));
+        ink.draw("#b1-rays path", T(3.5), T(0.5));
+        ink.lift(D - 0.6); ink.clear(D - 0.35);
+        window.__timelines["b1"] = tl;
+      });
+    })();
+  </script>
+</template>

@@ -2,10 +2,11 @@
 # Create a studio production folder. Never overwrites: refuses if the target exists.
 #
 #   tools/new-production.sh <slug> [--engine hyperframes|mvd-canvas|openfilm|none]
-#                                  [--format landscape|portrait|square] [--logo <file>] [--title "<title>"] [--starter standard|reel]
+#                                  [--format landscape|portrait|square] [--logo <file>] [--title "<title>"] [--starter standard|reel|doodle]
 #
 # Always writes: BRIEF.md, TASTE.md, PROGRESS.md, LOG.md, HANDOFF.md, plan/beats.json
 # hyperframes : official `hyperframes init` scaffold + studio template, components, brand tokens, logo, placeholder screen
+# --starter doodle (hyperframes, landscape): whiteboard doodle explainer kit from components/doodle/. Workflow: workflows/doodle-explainer.md
 # --starter reel (hyperframes, landscape): the energy reel kit from components/reel/ instead of the standard scenes. Workflow: workflows/energy-reel.md
 # mvd-canvas  : Miftahul (MVD) deterministic Canvas renderer starter in src/
 # openfilm    : empty OpenFilm project folder (assets/); open it with the pinned OpenFilm command in HANDOFF.md
@@ -36,8 +37,8 @@ case "$format" in
   *) echo "format must be landscape|portrait|square" >&2; exit 2;;
 esac
 
-[[ "$starter" == standard || "$starter" == reel ]] || { echo "starter must be standard|reel" >&2; exit 2; }
-[[ "$starter" == reel && ( "$engine" != hyperframes || "$format" != landscape ) ]] && { echo "the reel starter is hyperframes, landscape only" >&2; exit 2; }
+[[ "$starter" == standard || "$starter" == reel || "$starter" == doodle ]] || { echo "starter must be standard|reel|doodle" >&2; exit 2; }
+[[ "$starter" != standard && ( "$engine" != hyperframes || "$format" != landscape ) ]] && { echo "the reel and doodle starters are hyperframes, landscape only" >&2; exit 2; }
 
 dir="$STUDIO/productions/$(date +%Y-%m)-$slug"
 [[ -e "$dir" ]] && { echo "refusing: $dir already exists" >&2; exit 1; }
@@ -49,7 +50,11 @@ case "$engine" in
     command -v hyperframes >/dev/null || { echo "hyperframes CLI not found (see standards/render-export.md)" >&2; exit 1; }
     hyperframes init "$dir/.hf-init" --example blank --non-interactive --skip-skills --resolution "$format" >/dev/null
     shopt -s dotglob; mv "$dir/.hf-init/"* "$dir/"; shopt -u dotglob; rmdir "$dir/.hf-init"
-    if [[ "$starter" == reel ]]; then
+    if [[ "$starter" == doodle ]]; then
+      K="$STUDIO/components/doodle"; mkdir -p "$dir/assets/js" "$dir/assets/fonts" "$dir/assets/media" "$dir/compositions"
+      cp "$K/index.html" "$dir/index.html"; cp "$K"/js/* "$dir/assets/js/"; cp "$K"/fonts/* "$dir/assets/fonts/"
+      cp "$K"/compositions/*.html "$dir/compositions/"; cp "$K"/plan/* "$dir/plan/"; logo_note="doodle starter, no logo copied"
+    elif [[ "$starter" == reel ]]; then
       K="$STUDIO/components/reel"; mkdir -p "$dir/assets/brand" "$dir/assets/takes" "$dir/assets/shots" "$dir/compositions"
       cp "$K/index.html" "$dir/index.html"; cp -r "$K/js" "$K/fonts" "$K/sfx" "$dir/assets/"; cp "$K/film.css" "$dir/assets/brand/film.css"
       cp "$K"/compositions/*.html "$dir/compositions/"; cp "$K"/plan/* "$dir/plan/"; sed -i "s/\"name\": \"reel\"/\"name\": \"$slug\"/" "$dir/plan/reel.json"
@@ -70,6 +75,7 @@ case "$engine" in
     fi
     open_cmd="hyperframes preview   # Studio preview; then tools/render.sh preview|final"
     [[ "$starter" == reel ]] && open_cmd="read workflows/energy-reel.md, then tools/music-cut.py find <song>"
+    [[ "$starter" == doodle ]] && open_cmd="read workflows/doodle-explainer.md, write plan/vo-script.txt, then python3 -I tools/narrate.py"
     ;;
   mvd-canvas)
     [[ -d "$MVD/templates/render" ]] || { echo "MVD skill not found at $MVD" >&2; exit 1; }
