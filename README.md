@@ -52,4 +52,5 @@ tools/new-production.sh my-reel --engine hyperframes --format landscape --starte
 then follow `workflows/energy-reel.md`.
 
 ## Licences
+Studio code, docs, components and sound effects: MIT (`LICENSE`). Third-party files keep their own licences:
 Fonts: Figtree and Noto Serif Display, SIL Open Font License (licence files next to them). GSAP (`components/reel/js/`) is under the GreenSock standard licence (free, including commercial use). The reel sound effects are synthesised by `tools/make-sfx.sh` and are free to use; swap in your own licensed sounds for a richer mix. Music is never included: record each song's licence in the brief.
